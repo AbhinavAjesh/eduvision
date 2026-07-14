@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(rgba(0,128,0,0.6), rgba(0,180,0,0.6)),
+                  url("{% static 'img/school-bg.jpg' %}") no-repeat center center;
+      background-size: cover;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .attendance-card {
+      background-color: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 0 15px rgba(0, 128, 0, 0.4);
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+    }
+
+    .attendance-card h2 {
+      margin-bottom: 20px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      background: rgba(255,255,255,0.2);
+      color: #111111;
+      margin-bottom: 15px;
+    }
+
+    select:focus {
+      outline: none;
+      background: rgba(255,255,255,0.3);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 12px;
+      margin: 15px 0;
+      border: 3px solid #28a745;
+    }
+
+    button#captureBtn {
+      background-color: #e9380c;
+      border: none;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+
+    button#captureBtn:hover {
+      background-color: #f32b08;
+    }
+
+    button#submitBtn {
+      background-color: #198754;
+      border: none;
+      font-weight: bold;
+      display: none;
+    }
+
+    button#submitBtn:hover {
+      background-color: #145c32;
+    }
+
+    #backHomeBtn {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background-color: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    #backHomeBtn:hover {
+      background-color: rgba(255,255,255,0.35);
+    }
+
+    /* Modal styles */
+    .modal-img {
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    #resultBox {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 18px;
+      background: rgba(0,128,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="attendance-card">
+    <button id="backHomeBtn" onclick="window.location.href='/teacherhome/'"><i class="bi bi-house-fill"></i> Home</button>
+
+    <h2>Mark Attendance</h2>
+
+    <form method="POST">
+      {% csrf_token %}
+
+<!--      <select name="student_id" required>-->
+<!--        <option value="">Select Student</option>-->
+<!--        {% for s in students %}-->
+<!--        <option value="{{ s.id }}">{{ s.name }}</option>-->
+<!--        {% endfor %}-->
+<!--      </select>-->
+
+      <video id="video" autoplay></video>
+      <input type="hidden" name="image" id="imageInput">
+<input type="hidden" name="course" value="{{ course }}">
+<input type="hidden" name="semester" value="{{ semester }}">
+
+      <div>
+       <button type="button" onclick="startCapture()">
+Start Auto Attendance (5 photos)
+</button>
+
+      </div>
+    </form>
+
+    {% if result %}
+    <div id="resultBox">
+      Attendance Status: {{ result }}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Modal for captured image -->
+  <div class="modal fade" id="captureModal" tabindex="-1" aria-labelledby="captureModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-light">
+        <div class="modal-header">
+          <h5 class="modal-title" id="captureModalLabel">Captured Image</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="modalImage" class="modal-img" src="" alt="Captured Image">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+const video = document.getElementById('video');
+const canvas = document.createElement('canvas');
+
+let images = [];
+let captureInterval = null;
+
+// ✅ Start camera immediately
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+
+    // wait 1s for camera ready, then start capture
+    setTimeout(startCapture, 1000);
+})
+.catch(() => alert("Camera permission denied"));
+
+
+// ✅ AUTO CAPTURE
+function startCapture(){
+
+    images = [];
+    let count = 0;
+
+    captureInterval = setInterval(() => {
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        canvas.getContext('2d').drawImage(video, 0, 0);
+
+        const img = canvas.toDataURL('image/jpeg');
+        images.push(img);
+
+        count++;
+
+        console.log("Captured:", count);
+
+        // capture 2 photos (6 seconds total)
+        if(count === 4){
+            clearInterval(captureInterval);
+            sendImages();
+        }
+
+    }, 3000);
+}
+
+
+// ✅ SEND TO BACKEND
+function sendImages(){
+
+    fetch("/attendance/", {
+        method: "POST",
+        headers:{
+            "Content-Type":"application/json",
+            "X-CSRFToken":"{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            images: images,
+            course: "{{ course }}",
+            semester: "{{ semester }}"
+        })
+    })
+    .then(() => {
+        // stop camera
+        video.srcObject.getTracks().forEach(t => t.stop());
+        const urlParams = new URLSearchParams(window.location.search);
+        //baseUrl ="/capture/"
+        const params = {
+         course: "{{ course }}",
+        semester: "{{ semester }}"
+};
+
+        // redirect home
+        window.location.href = "/capture/?course=" + params.course + "&semester=" + params.semester;
+    })
+    .catch(() => alert("Attendance failed"));
+}
+</script>
+
+</body>
+</html>

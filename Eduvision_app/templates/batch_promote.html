@@ -1,0 +1,326 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batch Promote Students | EduVision</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+    --accent:#508C9B;
+    --accent-soft:#e6f1f4;
+    --sidebar-bg:#ffffff;
+    --main-bg:#eef2f7;
+    --card-bg:#ffffff;
+    --text-dark:#0f172a;
+    --muted:#64748b;
+    --border:#e2e8f0;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;}
+body{display:flex;min-height:100vh;background:var(--main-bg);color:var(--text-dark);}
+
+/* SIDEBAR */
+.sidebar{width:260px;background:var(--sidebar-bg);display:flex;flex-direction:column;padding:30px 0;border-right:1px solid var(--border);}
+.sidebar-logo{display:flex;justify-content:center;margin-bottom:45px;}
+.sidebar-logo img{width:160px;}
+.sidebar nav{display:flex;flex-direction:column;gap:6px;padding:0 18px;}
+.sidebar nav a{text-decoration:none;color:#475569;font-size:14px;font-weight:500;padding:12px 16px;border-radius:8px;transition:all 0.2s ease;display:flex;align-items:center;gap:12px;}
+.sidebar nav a span{flex:1;}
+.sidebar nav a:hover{background:rgba(80,140,155,0.08);color:var(--accent);}
+.sidebar nav a.active{background:rgba(80,140,155,0.12);color:var(--accent);font-weight:600;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;}
+.topbar{height:75px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 50px;}
+.topbar h2{font-size:20px;font-weight:600;}
+.topbar-right{display:flex;align-items:center;gap:25px;font-size:14px;color:var(--muted);}
+.topbar-right a{text-decoration:none;background:var(--accent);color:white;padding:7px 16px;border-radius:8px;font-weight:500;transition:0.2s ease;}
+.topbar-right a:hover{opacity:0.9;}
+
+/* CONTENT */
+.content{padding:50px 60px;max-width:900px;}
+.section-title{font-size:13px;font-weight:600;letter-spacing:2px;color:var(--muted);margin-bottom:30px;text-transform:uppercase;}
+
+/* CARD */
+.card{background:var(--card-bg);padding:36px;border-radius:16px;border:1px solid var(--border);box-shadow:0 12px 30px rgba(15,23,42,0.05);margin-bottom:30px;}
+.card h3{font-size:18px;font-weight:600;margin-bottom:20px;color:var(--text-dark);}
+
+/* FORM */
+.form-row{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:24px;}
+.form-group{display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px;}
+label{font-size:13px;font-weight:500;color:var(--muted);}
+select{padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;color:var(--text-dark);background:#fff;outline:none;cursor:pointer;}
+select:focus{border-color:var(--accent);}
+
+/* BUTTONS */
+.btn{display:inline-block;padding:11px 28px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:0.2s ease;}
+.btn-primary{background:var(--accent);color:white;}
+.btn-primary:hover{opacity:0.88;}
+.btn-danger{background:#dc2626;color:white;}
+.btn-danger:hover{opacity:0.88;}
+.btn-secondary{background:#e2e8f0;color:var(--text-dark);}
+.btn-secondary:hover{background:#d1d9e0;}
+
+/* ALERTS */
+.alert{padding:14px 18px;border-radius:8px;font-size:14px;margin-bottom:24px;}
+.alert-error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;}
+.alert-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;}
+.alert-info{background:var(--accent-soft);border:1px solid #b3d8e0;color:#134B70;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;margin-top:16px;}
+thead{background:#134B70;color:white;}
+th,td{padding:13px 16px;text-align:left;font-size:14px;}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:#f8fafc;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.badge-sem{background:var(--accent-soft);color:var(--accent);}
+.badge-next{background:#dcfce7;color:#15803d;}
+
+/* SUMMARY BOX */
+.summary{display:flex;gap:20px;margin-bottom:24px;flex-wrap:wrap;}
+.summary-item{background:var(--accent-soft);border-radius:10px;padding:14px 22px;flex:1;min-width:140px;}
+.summary-item .label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:4px;}
+.summary-item .value{font-size:22px;font-weight:700;color:var(--accent);}
+
+/* DONE STATE */
+.done-icon{font-size:56px;text-align:center;margin-bottom:16px;}
+.done-text{text-align:center;font-size:18px;font-weight:600;color:#15803d;margin-bottom:8px;}
+.done-sub{text-align:center;font-size:14px;color:var(--muted);}
+.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision">
+    </div>
+    <nav>
+        <a href="/adminhome/">📊 <span>Dashboard</span></a>
+        <a href="/userlist/">👥 <span>Manage Students</span></a>
+        <a href="/teacherlist/">🧑‍🏫 <span>Manage Teachers</span></a>
+        <a href="/timetablelist/">📅 <span>Manage Timetable</span></a>
+        <a href="/adminstdleavelist/">📄 <span>Leave Reports</span></a>
+        <a href="/teacher-leave-admin/">🗂️ <span>Teacher Leaves</span></a>
+        <a href="/view_complaints/">⚠️ <span>Complaints</span></a>
+        <a href="/batch-promote/" class="active">🎓 <span>Batch Promote</span></a>
+        <a href="/admin_profile/">👤 <span>Profile</span></a>
+        <a href="{% url 'logout' %}">🚪 <span>Logout</span></a>
+    </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div class="topbar">
+        <h2>Batch Semester Promotion</h2>
+        <div class="topbar-right">
+            <span>Admin</span>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="section-title">Promote Students to Next Semester</div>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <!-- ═══════════════════════════════════════
+             STEP 1 – SELECT FORM (default view)
+        ════════════════════════════════════════ -->
+        {% if step != 'preview' and step != 'done' %}
+
+        <div class="card">
+            <h3>Select Course & Semester</h3>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:24px;">
+                Semesters 1–7 promote students to the next semester.
+                Selecting Semester 8 marks the batch as <strong>Graduated</strong>.
+            </p>
+
+            <form method="POST" action="{% url 'batch_promote' %}">
+                {% csrf_token %}
+                <input type="hidden" name="step" value="preview">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="course">Course</label>
+                        <select name="course" id="course" required>
+                            <option value="">— Select Course —</option>
+                            {% for c in courses %}
+                            <option value="{{ c }}">{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="semester">Current Semester</label>
+                        <select name="semester" id="semester" required>
+                            <option value="">— Select Semester —</option>
+                            {% for s in sems %}
+                            {% if s < 8 %}
+                            <option value="{{ s }}">Semester {{ s }} → Semester {{ s|add:1 }}</option>
+                            {% else %}
+                            <option value="{{ s }}">Semester {{ s }} → Graduate (Final Semester)</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Preview Students →</button>
+            </form>
+        </div>
+
+        {% endif %}
+
+        <!-- ═══════════════════════════════════════
+             STEP 2 – PREVIEW & CONFIRM
+        ════════════════════════════════════════ -->
+        {% if step == 'preview' %}
+
+        <div class="card">
+            {% if is_graduation %}
+            <h3>Preview: {{ course }} — Semester {{ semester }} → Graduate</h3>
+            {% else %}
+            <h3>Preview: {{ course }} — Semester {{ semester }} → {{ next_semester }}</h3>
+            {% endif %}
+
+            <div class="summary">
+                <div class="summary-item">
+                    <div class="label">Course</div>
+                    <div class="value" style="font-size:16px;">{{ course }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label">Current Semester</div>
+                    <div class="value">{{ semester }}</div>
+                </div>
+                <div class="summary-item">
+                    <div class="label">{% if is_graduation %}Status{% else %}Promoted To{% endif %}</div>
+                    <div class="value" style="{% if is_graduation %}font-size:14px;{% endif %}">
+                        {% if is_graduation %}Graduated{% else %}{{ next_semester }}{% endif %}
+                    </div>
+                </div>
+                <div class="summary-item">
+                    <div class="label">Students Affected</div>
+                    <div class="value">{{ student_count }}</div>
+                </div>
+            </div>
+
+            {% if student_count == 0 %}
+            <div class="alert alert-info">
+                No active students found in <strong>{{ course }} – Semester {{ semester }}</strong>. Nothing to do.
+            </div>
+            <a href="{% url 'batch_promote' %}" class="btn btn-secondary">← Go Back</a>
+
+            {% else %}
+
+            <div class="alert alert-info">
+                {% if is_graduation %}
+                The following <strong>{{ student_count }} student{{ student_count|pluralize }}</strong>
+                will be marked as <strong>Graduated</strong>. Their accounts will be deactivated.
+                {% else %}
+                The following <strong>{{ student_count }} student{{ student_count|pluralize }}</strong>
+                will be moved from <strong>Semester {{ semester }}</strong> to <strong>Semester {{ next_semester }}</strong>.
+                {% endif %}
+                This action cannot be undone.
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Current Sem</th>
+                        <th>{% if is_graduation %}After Action{% else %}After Promotion{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ student.student_id }}</td>
+                        <td>{{ student.name|default:"—" }}</td>
+                        <td><span class="badge badge-sem">Sem {{ student.semester }}</span></td>
+                        <td>
+                            {% if is_graduation %}
+                            <span class="badge" style="background:#fef9c3;color:#854d0e;">Graduated</span>
+                            {% else %}
+                            <span class="badge badge-next">Sem {{ next_semester }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="actions">
+                <!-- Confirm form -->
+                <form method="POST" action="{% url 'batch_promote' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="step" value="confirm">
+                    <input type="hidden" name="course" value="{{ course }}">
+                    <input type="hidden" name="semester" value="{{ semester }}">
+                    {% if is_graduation %}
+                    <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Mark {{ student_count }} student{{ student_count|pluralize }} as Graduated? This cannot be undone.')">
+                        Confirm Graduation
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Promote {{ student_count }} student{{ student_count|pluralize }} from Sem {{ semester }} to Sem {{ next_semester }}? This cannot be undone.')">
+                        Confirm Promotion
+                    </button>
+                    {% endif %}
+                </form>
+
+                <a href="{% url 'batch_promote' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+
+            {% endif %}
+        </div>
+
+        {% endif %}
+
+        <!-- ═══════════════════════════════════════
+             STEP 3 – DONE
+        ════════════════════════════════════════ -->
+        {% if step == 'done' %}
+
+        <div class="card" style="text-align:center;padding:50px 40px;">
+            <div class="done-icon">✅</div>
+            {% if is_graduation %}
+            <div class="done-text">Graduation Complete</div>
+            <div class="done-sub">
+                <strong>{{ promoted }} student{{ promoted|pluralize }}</strong>
+                in <strong>{{ course }}</strong> have been marked as <strong>Graduated</strong>.
+            </div>
+            {% else %}
+            <div class="done-text">Promotion Complete</div>
+            <div class="done-sub">
+                <strong>{{ promoted }} student{{ promoted|pluralize }}</strong>
+                in <strong>{{ course }}</strong> moved from
+                <strong>Semester {{ semester }}</strong> to <strong>Semester {{ next_semester }}</strong>.
+            </div>
+            {% endif %}
+
+            <div class="actions" style="justify-content:center;">
+                <a href="{% url 'batch_promote' %}" class="btn btn-primary">
+                    {% if is_graduation %}Graduate Another Batch{% else %}Promote Another Batch{% endif %}
+                </a>
+                <a href="/userlist/" class="btn btn-secondary">View Student List</a>
+            </div>
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>

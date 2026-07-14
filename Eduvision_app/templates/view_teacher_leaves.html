@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Leave Requests</title>
+
+<style>
+:root {
+  --dark: #201E43;
+  --deep: #134B70;
+  --accent: #508C9B;
+  --light: #EEEEEE;
+  --white: #ffffff;
+
+  --success: #22c55e;
+  --danger: #ef4444;
+  --pending: #f59e0b;
+
+  --radius: 14px;
+  --padding: 1.5rem;
+
+  font-family: "Poppins", system-ui, sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--light);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--dark);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem var(--padding);
+  background: var(--white);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.back-btn {
+  background: var(--deep);
+  color: var(--white);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.back-btn:hover {
+  background: var(--dark);
+  transform: translateY(-2px);
+}
+
+.container {
+  padding: var(--padding);
+}
+
+.filter-bar {
+  background: var(--white);
+  padding: 1.2rem 1.5rem;
+  border-radius: var(--radius);
+  margin-bottom: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.2rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--deep);
+}
+
+.filter-bar select,
+.filter-bar input {
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #d9dee5;
+  background: #fafbfc;
+  font-size: 0.85rem;
+  min-width: 160px;
+  transition: 0.2s ease;
+}
+
+.filter-bar select:focus,
+.filter-bar input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(80,140,155,0.15);
+  background: var(--white);
+}
+
+.filter-bar button {
+  padding: 0.6rem 1.2rem;
+  background: var(--deep);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.filter-bar button:hover {
+  background: var(--dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 992px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--white);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+  border-top: 4px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 200px;
+  transition: 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 30px rgba(0,0,0,0.08);
+}
+
+.leave-type {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--deep);
+}
+
+.date {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 10px;
+}
+
+.desc {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+.approved { background: var(--success); color: white; }
+.rejected { background: var(--danger); color: white; }
+.pending  { background: var(--pending); color: white; }
+
+.empty {
+  color: #6b7280;
+  margin-top: 2rem;
+  font-size: 1rem;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <img src="{% static 'img/eduvision_logo.png' %}" 
+       alt="EduVision Logo" 
+       style="height:40px;">
+  <a href="{% url 'teacherhome' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+  <form method="GET" class="filter-bar">
+
+    <div class="filter-group">
+      <label>Sort</label>
+      <select name="sort">
+        <option value="">Latest First</option>
+        <option value="oldest">Oldest First</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>From Date</label>
+      <input type="date" name="start">
+    </div>
+
+    <div class="filter-group">
+      <label>To Date</label>
+      <input type="date" name="end">
+    </div>
+
+    <button type="submit">Apply Filter</button>
+
+  </form>
+
+  <div class="grid">
+
+    {% for leave in leaves %}
+      <div class="card">
+
+        <div>
+          <div class="leave-type">
+            {{ leave.leave_type|title }} Leave
+          </div>
+
+          <div class="date">
+            {{ leave.start_date|date:"d M Y" }} →
+            {{ leave.end_date|date:"d M Y" }}
+          </div>
+
+          {% if leave.description %}
+            <div class="desc">{{ leave.description }}</div>
+          {% endif %}
+        </div>
+
+        <div class="status {{ leave.status }}">
+          {{ leave.status|title }}
+        </div>
+
+      </div>
+
+    {% empty %}
+      <p class="empty">You have not applied for any leave yet.</p>
+    {% endfor %}
+
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Lesson Plan</title>
+
+    <style>
+        :root {
+            --dark: #201E43;
+            --deep: #134B70;
+            --accent: #508C9B;
+            --light: #EEEEEE;
+            --white: #ffffff;
+
+            --radius: 14px;
+            --padding: 1.5rem;
+
+            font-family: "Poppins", system-ui, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--dark);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem var(--padding);
+            background: var(--white);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .back-btn {
+            background: var(--deep);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--dark);
+            transform: translateY(-2px);
+        }
+
+        .wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .box {
+            width: 420px;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--accent);
+            animation: slideUp 0.6s ease;
+        }
+
+        h3 {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            color: var(--deep);
+            font-size: 22px;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            background: #fafbfc;
+            transition: 0.3s ease;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(80,140,155,0.15);
+            background: var(--white);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 12px;
+            background: var(--deep);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background: var(--dark);
+            transform: translateY(-2px);
+        }
+
+        .view-link {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            color: var(--deep);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .view-link:hover {
+            color: var(--dark);
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <img src="{% static 'img/eduvision_logo.png' %}" 
+         alt="EduVision Logo" 
+         style="height:40px;">
+    <a href="{% url 'teacherhome' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="wrapper">
+    <div class="box">
+
+        <h3>Lesson Plan Details</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Teacher Name</label>
+            <input type="text" value="{{ teacher.name }}" readonly>
+
+            <label>Subject</label>
+            <input type="text" name="subject" placeholder="Enter subject" required>
+
+            <label>Course</label>
+            <select name="course" required>
+                <option value="">Select Course</option>
+                <option value="BSC IT">BSC IT</option>
+                <option value="BSC CS">BSC CS</option>
+                <option value="BCA">BCA</option>
+                <option value="BSC AI">BSC AI</option>
+                <option value="BSC MATHS">BSC MATHS</option>
+                <option value="BSC CHEMISTRY">BSC CHEMISTRY</option>
+                <option value="BSC PHYSICS">BSC PHYSICS</option>
+                <option value="BBA">BBA</option>
+                <option value="BSC PYSCHOLOGY">BSC PYSCHOLOGY</option>
+                <option value="BSC GEOLOGY">BSC GEOLOGY</option>
+                <option value="BA GRAPHICS">BA GRAPHICS</option>
+                <option value="BA MALAYALAM">BA MALAYALAM</option>
+            </select>
+
+            <label>Date</label>
+            <input type="date" name="date" required>
+
+            <label>Notes</label>
+            <textarea name="note" placeholder="Enter lesson plan notes" required></textarea>
+
+            <button type="submit">Add Lesson Plan</button>
+        </form>
+
+        <a href="{% url 'lessonplan_list' %}" class="view-link">
+            View All Lesson Plans
+        </a>
+
+    </div>
+</div>
+
+</body>
+</html>

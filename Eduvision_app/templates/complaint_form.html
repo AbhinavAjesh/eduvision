@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register Complaint | EduVision</title>
+
+<style>
+:root{
+  --dark:#201E43;
+  --deep:#134B70;
+  --accent:#508C9B;
+  --light:#EEEEEE;
+  --white:#ffffff;
+
+  --border:rgba(0,0,0,0.08);
+  --muted:#6b7280;
+
+  font-family:Poppins, sans-serif;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  transition:all .2s ease;
+}
+
+body{
+  background:var(--light);
+  min-height:100vh;
+  color:var(--dark);
+}
+
+/* ================= TOP BAR ================= */
+
+.topbar{
+  background:var(--white);
+  padding:1rem 2rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 8px rgba(0,0,0,0.03);
+}
+
+/* Logo styling */
+.topbar img{
+  height:40px;
+  width:auto;
+}
+
+/* Back Button in Topbar */
+.topbar .back-btn{
+  text-decoration:none;
+  background:var(--accent);
+  color:white;
+  padding:6px 14px;
+  border-radius:8px;
+  font-size:0.85rem;
+}
+
+.topbar .back-btn:hover{
+  background:var(--deep);
+}
+
+/* ================= MAIN LAYOUT ================= */
+
+.container{
+  max-width:700px;
+  margin:3rem auto;
+  padding:0 2rem;
+}
+
+.complaint-card{
+  background:var(--white);
+  padding:2.5rem;
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:0 8px 25px rgba(0,0,0,0.05);
+  animation:fadeIn .5s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+h2{
+  text-align:center;
+  margin-bottom:6px;
+}
+
+p.small{
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:25px;
+}
+
+/* ================= FORM ================= */
+
+.input-group{
+  margin-bottom:18px;
+}
+
+label{
+  font-size:14px;
+  font-weight:600;
+}
+
+input, select, textarea{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1.8px solid var(--accent);
+  background:#f9fafb;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus, select:focus, textarea:focus{
+  border-color:var(--deep);
+  box-shadow:0 0 0 3px rgba(19,75,112,0.15);
+  background:var(--white);
+}
+
+textarea{
+  resize:none;
+}
+
+/* Teacher Details Box */
+.teacher-box{
+  display:none;
+  margin-bottom:18px;
+  background:#f9fafb;
+  border:1.8px solid var(--accent);
+  border-radius:12px;
+  padding:14px;
+}
+
+.teacher-box p{
+  font-size:13px;
+  margin:4px 0;
+}
+
+/* Button */
+.btn{
+  width:100%;
+  padding:13px;
+  background:var(--deep);
+  border:none;
+  border-radius:12px;
+  color:var(--white);
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.btn:hover{
+  background:var(--accent);
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(19,75,112,0.25);
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+  <!-- Logo placed instead of text -->
+  <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+  <a href="{% url 'studenthome' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+  <div class="complaint-card">
+    <h2>Register Complaint</h2>
+    <p class="small">Submit your issue for administrative review</p>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="input-group">
+        <label>Select Teacher</label>
+        <select name="teacher" id="teacherSelect" required onchange="showTeacherDetails()">
+          <option value="">-- Select Teacher --</option>
+          {% for t in teachers %}
+          <option 
+            value="{{ t.id }}"
+            data-name="{{ t.name }}"
+            data-dept="{{ t.Department }}"
+            data-email="{{ t.email_id }}"
+            data-phone="{{ t.phone_number }}"
+            data-qual="{{ t.qualification }}"
+          >
+            {{ t.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="teacher-box" id="teacherBox">
+        <p><strong>Name:</strong> <span id="tName"></span></p>
+        <p><strong>Department:</strong> <span id="tDept"></span></p>
+        <p><strong>Email:</strong> <span id="tEmail"></span></p>
+        <p><strong>Phone:</strong> <span id="tPhone"></span></p>
+        <p><strong>Qualification:</strong> <span id="tQual"></span></p>
+      </div>
+
+      <div class="input-group">
+        <label>Complaint Type</label>
+        <select name="complaint_type" required>
+          <option value="">-- Select --</option>
+          <option value="Misconduct">Misconduct</option>
+          <option value="Harassment">Harassment</option>
+          <option value="Unfair Grading">Unfair Grading</option>
+          <option value="Teaching Quality">Teaching Quality</option>
+          <option value="Behavior">Behavior</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Description</label>
+        <textarea name="description" rows="4" required></textarea>
+      </div>
+
+      <button type="submit" class="btn">Submit Complaint</button>
+    </form>
+  </div>
+
+</div>
+
+<script>
+function showTeacherDetails(){
+  const select = document.getElementById("teacherSelect");
+  const option = select.options[select.selectedIndex];
+
+  if(!option.value){
+    document.getElementById("teacherBox").style.display = "none";
+    return;
+  }
+
+  document.getElementById("tName").innerText = option.dataset.name || "-";
+  document.getElementById("tDept").innerText = option.dataset.dept || "-";
+  document.getElementById("tEmail").innerText = option.dataset.email || "-";
+  document.getElementById("tPhone").innerText = option.dataset.phone || "-";
+  document.getElementById("tQual").innerText = option.dataset.qual || "-";
+
+  document.getElementById("teacherBox").style.display = "block";
+}
+</script>
+
+</body>
+</html>

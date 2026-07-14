@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Analysis - Capture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .video-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+            min-height: 360px;
+        }
+
+        #video {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        /* Captured image display */
+        #capturedImage {
+            width: 100%;
+            display: none;
+            transform: scaleX(-1);
+            border-radius: 15px;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .overlay.active {
+            opacity: 1;
+        }
+
+        .timer {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #00d2ff;
+            text-shadow: 0 0 30px rgba(0, 210, 255, 0.5);
+        }
+
+        /* Camera off placeholder */
+        .camera-off {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 360px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .camera-off.active {
+            display: flex;
+        }
+
+        .camera-off .icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 210, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(90deg, #4caf50, #2e7d32);
+            color: #fff;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-bar {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status-bar .status {
+            font-size: 1.1rem;
+            color: #00d2ff;
+        }
+
+        .frame-count {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .results-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .results-section h2 {
+            margin-bottom: 20px;
+            color: #00d2ff;
+            font-size: 1.5rem;
+        }
+
+        .result-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-card h3 .icon {
+            font-size: 1.3rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: #00d2ff;
+        }
+
+        .result-value.open {
+            color: #4caf50;
+        }
+
+        .result-value.closed {
+            color: #f44336;
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .emotions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .emotion-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .emotion-name {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 5px;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d2ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .error-message {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid #f44336;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #f44336;
+        }
+
+        .placeholder {
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .placeholder .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .instructions {
+            background: rgba(0, 210, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .instructions h4 {
+            color: #00d2ff;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            padding: 5px 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .instructions li::before {
+            content: "✓ ";
+            color: #4caf50;
+        }
+
+        /* Pulse animation for recording */
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .recording-indicator.active {
+            display: flex;
+        }
+
+        .pulse {
+            width: 12px;
+            height: 12px;
+            background: #f44336;
+            border-radius: 50%;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        /* Success badge on captured image */
+        .capture-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(76, 175, 80, 0.9);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .capture-badge.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎭 AI Face Analysis</h1>
+        
+        <div class="main-content">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-container">
+                    <!-- Live video feed -->
+                    <video id="video" autoplay playsinline></video>
+                    
+                    <!-- Captured image (shown after analysis) -->
+                    <img id="capturedImage" alt="Captured face">
+                    
+                    <!-- Camera off placeholder -->
+                    <div class="camera-off" id="cameraOff">
+                        <div class="icon">📷</div>
+                        <p>Camera is off</p>
+                        <p style="font-size: 0.9rem; margin-top: 10px;">Click "Capture Again" to start</p>
+                    </div>
+                    
+                    <!-- Timer overlay -->
+                    <div class="overlay" id="overlay">
+                        <div class="timer" id="timer">5</div>
+                    </div>
+                    
+                    <!-- Success badge -->
+                    <div class="capture-badge" id="captureBadge">✓ Photo Captured</div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn" onclick="startCapture()">
+                        📸 Start Capturing
+                    </button>
+                    <button class="btn btn-success" id="captureAgainBtn" onclick="captureAgain()" style="display: none;">
+                        🔄 Capture Again
+                    </button>
+                </div>
+                
+                <div class="status-bar">
+                    <div class="status" id="status">Ready to capture</div>
+                    <div class="frame-count" id="frameCount">Frames captured: 0</div>
+                    <div class="recording-indicator" id="recordingIndicator">
+                        <div class="pulse"></div>
+                        <span>Recording...</span>
+                    </div>
+                </div>
+                
+                <div class="instructions" id="instructions">
+                    <h4>📋 Instructions</h4>
+                    <ul>
+                        <li>Position your face in the center of the camera</li>
+                        <li>Ensure good lighting</li>
+                        <li>Keep still during the 5-second capture</li>
+                        <li>Look directly at the camera</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="results-section">
+                <h2>📊 Analysis Results</h2>
+                <div id="resultsContainer">
+                    <div class="placeholder">
+                        <div class="icon">📷</div>
+                        <p>Start capturing to see face analysis results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden canvas for capturing frames -->
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        let video = document.getElementById('video');
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let capturedImage = document.getElementById('capturedImage');
+        let stream = null;
+        let capturedFrames = [];
+        let bestFrameData = null;
+        let isCapturing = false;
+        let captureInterval = null;
+        let timerInterval = null;
+        let timeRemaining = 5;
+
+        // Initialize camera on page load
+        document.addEventListener('DOMContentLoaded', initCamera);
+
+        async function initCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    }
+                });
+                video.srcObject = stream;
+                
+                // Show video, hide other elements
+                video.style.display = 'block';
+                capturedImage.style.display = 'none';
+                document.getElementById('cameraOff').classList.remove('active');
+                
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                };
+                
+                updateStatus('Camera ready - Click "Start Capturing"');
+                
+                // Show start button, hide capture again button
+                document.getElementById('startBtn').style.display = 'inline-block';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('captureAgainBtn').style.display = 'none';
+                
+            } catch (error) {
+                console.error('Camera error:', error);
+                updateStatus('Camera access denied. Please allow camera access.');
+                document.getElementById('startBtn').disabled = true;
+                showCameraOff();
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                });
+                stream = null;
+                video.srcObject = null;
+            }
+            video.style.display = 'none';
+            console.log('Camera stopped');
+        }
+
+        function showCameraOff() {
+            video.style.display = 'none';
+            capturedImage.style.display = 'none';
+            document.getElementById('cameraOff').classList.add('active');
+        }
+
+        function showCapturedImage(imageData) {
+            video.style.display = 'none';
+            document.getElementById('cameraOff').classList.remove('active');
+            capturedImage.src = imageData;
+            capturedImage.style.display = 'block';
+            document.getElementById('captureBadge').classList.add('active');
+        }
+
+        function startCapture() {
+            if (isCapturing) return;
+            
+            isCapturing = true;
+            capturedFrames = [];
+            bestFrameData = null;
+            timeRemaining = 5;
+            
+            // Update UI
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('captureAgainBtn').style.display = 'none';
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('recordingIndicator').classList.add('active');
+            document.getElementById('timer').textContent = timeRemaining;
+            document.getElementById('captureBadge').classList.remove('active');
+            updateStatus('Capturing...');
+            
+            // Clear previous results
+            showPlaceholder();
+            
+            // Make sure video is visible during capture
+            video.style.display = 'block';
+            capturedImage.style.display = 'none';
+            document.getElementById('cameraOff').classList.remove('active');
+            
+            // Start frame capture (every 500ms = ~10 frames in 5 seconds)
+            captureInterval = setInterval(captureFrame, 500);
+            
+            // Start countdown timer
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                document.getElementById('timer').textContent = timeRemaining;
+                
+                if (timeRemaining <= 0) {
+                    stopCapture();
+                }
+            }, 1000);
+        }
+
+        function captureFrame() {
+            if (!isCapturing) return;
+            
+            ctx.drawImage(video, 0, 0);
+            const frameData = canvas.toDataURL('image/jpeg', 0.8);
+            capturedFrames.push(frameData);
+            
+            // Store the latest frame as potential best frame
+            bestFrameData = frameData;
+            
+            updateFrameCount(capturedFrames.length);
+        }
+
+        function stopCapture() {
+            isCapturing = false;
+            
+            // Clear intervals
+            if (captureInterval) clearInterval(captureInterval);
+            if (timerInterval) clearInterval(timerInterval);
+            
+            // Update UI
+            document.getElementById('overlay').classList.remove('active');
+            document.getElementById('recordingIndicator').classList.remove('active');
+            
+            updateStatus(`Captured ${capturedFrames.length} frames. Analyzing...`);
+            
+            // Show the last captured frame as preview
+            if (bestFrameData) {
+                showCapturedImage(bestFrameData);
+            }
+            
+            // Stop the camera
+            stopCamera();
+            
+            // Send frames to backend
+            analyzeFrames();
+        }
+
+        async function analyzeFrames() {
+            if (capturedFrames.length < 2) {
+                showError('Not enough frames captured. Please try again.');
+                showCaptureAgainButton();
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('/analyze_behavior/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        frames: capturedFrames
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update displayed image to the best frame if available
+                    if (result.frame_info && result.frame_info.selected_frame_index !== undefined) {
+                        const bestIndex = result.frame_info.selected_frame_index;
+                        if (capturedFrames[bestIndex]) {
+                            showCapturedImage(capturedFrames[bestIndex]);
+                        }
+                    }
+                    
+                    displayResults(result);
+                    updateStatus('✅ Analysis complete! Camera stopped.');
+                } else {
+                    showError(result.error || 'Analysis failed. Please try again.');
+                    updateStatus('Analysis failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error. Please check your connection.');
+                updateStatus('Error occurred');
+            }
+            
+            showCaptureAgainButton();
+        }
+
+        function showCaptureAgainButton() {
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('captureAgainBtn').style.display = 'inline-block';
+        }
+
+        function captureAgain() {
+            // Reset everything
+            capturedFrames = [];
+            bestFrameData = null;
+            
+            // Hide captured image and badge
+            capturedImage.style.display = 'none';
+            document.getElementById('captureBadge').classList.remove('active');
+            
+            // Clear results
+            showPlaceholder();
+            updateFrameCount(0);
+            
+            // Restart camera
+            initCamera();
+        }
+
+        function displayResults(data) {
+            const container = document.getElementById('resultsContainer');
+            
+            // Format emotions for display
+            const emotionsHtml = Object.entries(data.emotion.all_emotions)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 6)
+                .map(([emotion, value]) => `
+                    <div class="emotion-item">
+                        <div class="emotion-name">${capitalize(emotion)}</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${value}%"></div>
+                        </div>
+                        <small>${value.toFixed(1)}%</small>
+                    </div>
+                `).join('');
+            
+            container.innerHTML = `
+                <!-- Frame Info -->
+                <div class="result-card">
+                    <h3><span class="icon">📸</span> Capture Quality</h3>
+                    <div class="result-item">
+                        <span class="result-label">Best Frame</span>
+                        <span class="result-value">#${data.frame_info.selected_frame_index + 1} of ${data.frame_info.total_frames}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Quality Score</span>
+                        <span class="result-value">${(data.frame_info.quality_score * 100).toFixed(1)}%</span>
+                    </div>
+                </div>
+                
+                <!-- Demographics -->
+                <div class="result-card">
+                    <h3><span class="icon">👤</span> Demographics</h3>
+                    <div class="result-item">
+                        <span class="result-label">Age</span>
+                        <span class="result-value">${data.demographics.age} years</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Gender</span>
+                        <span class="result-value">${capitalize(data.demographics.gender)} (${data.demographics.gender_confidence.toFixed(1)}%)</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Race/Ethnicity</span>
+                        <span class="result-value">${capitalize(data.race.dominant)} (${data.race.confidence.toFixed(1)}%)</span>
+                    </div>
+                </div>
+                
+                <!-- Emotion -->
+                <div class="result-card">
+                    <h3><span class="icon">😊</span> Emotion Analysis</h3>
+                    <div class="result-item">
+                        <span class="result-label">Dominant Emotion</span>
+                        <span class="result-value">${getEmotionEmoji(data.emotion.dominant)} ${capitalize(data.emotion.dominant)}</span>
+                    </div>
+                    <div class="emotions-grid">${emotionsHtml}</div>
+                </div>
+                
+                <!-- Facial States -->
+                <div class="result-card">
+                    <h3><span class="icon">👁️</span> Facial States</h3>
+                    <div class="result-item">
+                        <span class="result-label">Eyes Status</span>
+                        <span class="result-value ${data.facial_states.left_eye_closed || data.facial_states.right_eye_closed ? 'closed' : 'open'}">
+                            ${data.facial_states.eyes_status}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Left Eye</span>
+                        <span class="result-value ${data.facial_states.left_eye_closed ? 'closed' : 'open'}">
+                            ${data.facial_states.left_eye_closed ? '😑 Closed' : '👁️ Open'}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Right Eye</span>
+                        <span class="result-value ${data.facial_states.right_eye_closed ? 'closed' : 'open'}">
+                            ${data.facial_states.right_eye_closed ? '😑 Closed' : '👁️ Open'}
+                        </span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Mouth</span>
+                        <span class="result-value ${data.facial_states.mouth_open ? 'open' : 'closed'}">
+                            ${data.facial_states.mouth_open ? '😮 Open' : '😐 Closed'}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showLoading() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Analyzing face... This may take a few seconds.</div>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="error-message">
+                    <strong>⚠️ Error</strong><br>
+                    ${message}
+                </div>
+            `;
+        }
+
+        function showPlaceholder() {
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="placeholder">
+                    <div class="icon">📷</div>
+                    <p>Start capturing to see face analysis results</p>
+                </div>
+            `;
+        }
+
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+        }
+
+        function updateFrameCount(count) {
+            document.getElementById('frameCount').textContent = `Frames captured: ${count}`;
+        }
+
+        function capitalize(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        function getEmotionEmoji(emotion) {
+            const emojis = {
+                'happy': '😊',
+                'sad': '😢',
+                'angry': '😠',
+                'fear': '😨',
+                'surprise': '😲',
+                'disgust': '🤢',
+                'neutral': '😐'
+            };
+            return emojis[emotion.toLowerCase()] || '🎭';
+        }
+
+        // Clean up when page is closed/navigated away
+        window.addEventListener('beforeunload', () => {
+            stopCamera();
+        });
+
+        // Also stop camera if page becomes hidden
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !isCapturing) {
+                // Optionally stop camera when tab is hidden
+                // stopCamera();
+            }
+        });
+    </script>
+</body>
+</html>

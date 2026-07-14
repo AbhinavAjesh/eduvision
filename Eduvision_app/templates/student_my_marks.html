@@ -1,0 +1,308 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Marks | EduVision</title>
+
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+
+    --main-bg: var(--light);
+    --card-bg: var(--white);
+    --border-color: rgba(0,0,0,0.08);
+    --text-color: var(--dark);
+    --muted: #6b7280;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 14px;
+    --padding: 1.5rem;
+
+    font-family: 'Poppins', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    transition: all 0.25s ease;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--main-bg);
+    color: var(--text-color);
+    animation: fadePage 0.4s ease;
+}
+
+@keyframes fadePage {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+/* Logo styling added */
+.topbar img {
+    height: 40px;
+    width: auto;
+}
+
+.user-nav {
+    display: flex;
+    align-items: center;
+}
+
+.back-btn {
+    background: var(--deep);
+    color: var(--white);
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: var(--dark);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    text-align: center;
+}
+
+.stat-card .label {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
+}
+
+.stat-card .value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.marks-table {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    overflow: hidden;
+}
+
+.table-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.table-header h2 {
+    font-size: 1.1rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+thead {
+    background: #f8fafc;
+}
+
+th {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+td {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.mark-badge {
+    display: inline-block;
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.mark-badge.high {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success);
+}
+
+.mark-badge.medium {
+    background: rgba(80, 140, 155, 0.15);
+    color: var(--accent);
+}
+
+.mark-badge.low {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 1rem;
+    }
+
+    th, td {
+        padding: 0.75rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <!-- Logo placed instead of text -->
+    <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+    <div class="user-nav">
+        <button class="back-btn" onclick="history.back()">← Back</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>Your Marks</h1>
+        <p>View all your marks from assignments, exams, and other assessments</p>
+    </div>
+
+    {% if stats.count > 0 %}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="label">Total Marks</div>
+            <div class="value">{{ stats.total|default:"0"|floatformat:1 }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Average</div>
+            <div class="value">{{ stats.average|default:"0"|floatformat:1 }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Highest</div>
+            <div class="value">{{ stats.highest|default:"0"|floatformat:1 }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Lowest</div>
+            <div class="value">{{ stats.lowest|default:"0"|floatformat:1 }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">Total Entries</div>
+            <div class="value">{{ stats.count|default:"0" }}</div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="marks-table">
+        <div class="table-header">
+            <h2>📋 Marks Records</h2>
+        </div>
+
+        {% if marks %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Marks</th>
+                    <th>Date</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mark in marks %}
+                <tr>
+                    <td><strong>{{ mark.type|upper }}</strong></td>
+                    <td>
+                        <span class="mark-badge {% if mark.marks_obtained >= 70 %}high{% elif mark.marks_obtained >= 50 %}medium{% else %}low{% endif %}">
+                            {{ mark.marks_obtained|floatformat:1 }}
+                        </span>
+                    </td>
+                    <td>{{ mark.date_recorded|date:"d M Y, g:i A" }}</td>
+                    <td>
+                        {% if mark.marks_obtained >= 70 %}
+                            <span style="color: var(--success); font-weight: 500;">✓ Excellent</span>
+                        {% elif mark.marks_obtained >= 50 %}
+                            <span style="color: var(--accent); font-weight: 500;">→ Good</span>
+                        {% else %}
+                            <span style="color: var(--danger); font-weight: 500;">✗ Needs Improvement</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <h3>No marks recorded yet</h3>
+            <p>Your marks will appear here once your teachers record them.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

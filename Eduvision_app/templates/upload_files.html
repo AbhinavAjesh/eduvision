@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Course Material</title>
+
+    <!-- Sidebar CSS -->
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+
+    <style>
+        :root {
+            --dark: #201E43;
+            --deep: #134B70;
+            --accent: #508C9B;
+            --light: #EEEEEE;
+            --white: #ffffff;
+
+            --radius: 14px;
+            --padding: 1.5rem;
+
+            font-family: "Poppins", sans-serif;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body {
+            background: var(--light);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:1.2rem var(--padding);
+            background:var(--white);
+            border-bottom:1px solid rgba(0,0,0,0.06);
+            box-shadow:0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .back-btn{
+            text-decoration:none;
+            padding:8px 16px;
+            background:var(--deep);
+            color:var(--white);
+            border-radius:8px;
+            font-size:13px;
+            font-weight:500;
+            transition:0.25s ease;
+        }
+
+        .back-btn:hover{
+            background:var(--dark);
+            transform:translateY(-2px);
+        }
+
+        .wrapper{
+            flex:1;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:30px;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 28px 32px;
+            width: 420px;
+            border-radius: var(--radius);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--accent);
+        }
+
+        .card h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        label {
+            font-size: 14px;
+            color: var(--deep);
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #d9dee5;
+            font-size: 14px;
+            background: #fafbfc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(80, 140, 155, 0.15);
+            background: var(--white);
+        }
+
+        textarea {
+            resize: none;
+            height: 72px;
+        }
+
+        input[type="file"] {
+            padding: 6px;
+            background: var(--white);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--deep);
+            color: var(--white);
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.25s ease;
+        }
+
+        button:hover {
+            background: var(--dark);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="main">
+
+    <!-- ===== TOP BAR ===== -->
+    <div class="topbar">
+        <img src="{% static 'img/eduvision_logo.png' %}" 
+             alt="EduVision Logo" 
+             style="height:40px;">
+        <a href="{% url 'teacherhome' %}" class="back-btn">← Back</a>
+    </div>
+
+    <!-- ===== FORM SECTION ===== -->
+    <div class="wrapper">
+        <form class="card" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <h3>Upload Material</h3>
+
+            <label>Subject</label>
+            <input type="text" name="subject" placeholder="Enter subject">
+
+            <label>Topic</label>
+            <input type="text" name="topic" placeholder="Enter topic">
+
+            <label>Description</label>
+            <textarea name="description" placeholder="Enter description"></textarea>
+
+           <div class="input-group">
+      <label>Course</label>
+      <select name="course" required>
+        <option value="">-- Select Course --</option>
+        <option>BSC IT</option>
+        <option>BSC CS</option>
+        <option>BCA</option>
+        <option>BSC AI</option>
+        <option>BSC MATHS</option>
+        <option>BSC CHEMISTRY</option>
+        <option>BSC PHYSICS</option>
+        <option>BBA</option>
+        <option>BSC PYSCHOLOGY</option>
+        <option>BSC GEOLOGY</option>
+        <option>BA GRAPHICS</option>
+        <option>BA MALAYALAM</option>
+      </select>
+    </div>
+
+            <label>Semester</label>
+            <select name="semester">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+            </select>
+
+            <label>Upload Document</label>
+            <input type="file" name="document">
+
+            <button type="submit">Upload Material</button>
+        </form>
+    </div>
+
+</main>
+
+</body>
+</html>

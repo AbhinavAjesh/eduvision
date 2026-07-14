@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assessment Generation</title>
+
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+
+    --success: #22c55e;
+    --danger: #ef4444;
+
+    --radius: 14px;
+    --padding: 1.5rem;
+
+    font-family: "Poppins", system-ui, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--light);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--dark);
+    animation: fadeIn 0.5s ease;
+}
+
+.topbar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem var(--padding);
+    background: var(--white);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.back-btn {
+    background: var(--deep);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.back-btn:hover {
+    background: var(--dark);
+    transform: translateY(-2px);
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.upload-box {
+    width: 100%;
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    border-top: 4px solid var(--accent);
+    margin-bottom: 2rem;
+    animation: slideUp 0.6s ease;
+}
+
+.upload-box h3 {
+    margin-bottom: 1rem;
+    color: var(--deep);
+    text-align: center;
+}
+
+label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    width: 100%;
+    margin: 1rem 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    background: #fafbfc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: var(--deep);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: var(--dark);
+    transform: translateY(-2px);
+}
+
+.quiz {
+    width: 100%;
+    background: var(--white);
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    animation: fadeIn 0.6s ease;
+}
+
+.quiz h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: var(--deep);
+}
+
+.question {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #eee;
+    transition: 0.3s ease;
+}
+
+.question:hover {
+    transform: translateX(4px);
+}
+
+.question h3 {
+    margin-bottom: 0.8rem;
+    font-size: 16px;
+}
+
+.option {
+    margin-left: 1.2rem;
+    margin-bottom: 0.4rem;
+    color: #333;
+}
+
+.correct {
+    color: var(--success);
+    font-weight: 600;
+    margin-top: 0.6rem;
+}
+
+.error {
+    color: var(--danger);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.filename {
+    color: var(--deep);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <img src="{% static 'img/eduvision_logo.png' %}" 
+         alt="EduVision Logo" 
+         style="height:40px;">
+    <a href="{% url 'teacherhome' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+    <div class="upload-box">
+        <h3>Upload PDF to Generate Quiz</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="pdf_file">Select PDF File</label>
+            <input type="file" id="pdf_file" name="pdf_file" accept=".pdf" required>
+            <button type="submit">Generate Quiz</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if filename %}
+        <div class="filename">Processed file: {{ filename }}</div>
+    {% endif %}
+
+    {% if published %}
+    <div style="background:#d1fae5;border:1px solid #22c55e;border-radius:12px;padding:1.2rem;margin-top:1.5rem;text-align:center;">
+        <strong style="color:#15803d;font-size:1.1rem;">Quiz published successfully!</strong><br>
+        <a href="{% url 'teacher_quiz_attempts' published_id %}" style="color:var(--deep);font-weight:600;margin-top:0.5rem;display:inline-block;">View Attempts &rarr;</a>
+    </div>
+    {% endif %}
+
+    {% if quiz %}
+    <div class="quiz">
+        <h2>Generated Quiz</h2>
+
+        {% for q in quiz %}
+        <div class="question">
+            <h3>Q{{ forloop.counter }}. {{ q.question }}</h3>
+            {% for opt in q.options %}
+                <div class="option">{{ opt }}</div>
+            {% endfor %}
+            <div class="correct">Correct answer: {{ q.correct }}</div>
+        </div>
+        {% endfor %}
+
+        <!-- Publish form -->
+        <div style="background:#f0f4ff;border:1px solid #c7d7ff;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+            <h3 style="margin-bottom:1rem;color:var(--deep);">Publish this Quiz to Students</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="publish">
+                <input type="hidden" name="source_filename" value="{{ filename }}">
+                <input type="hidden" name="quiz_json" value="{{ quiz_json|escape }}">
+
+                <label style="display:block;margin-bottom:0.4rem;font-weight:600;">Quiz Title</label>
+                <input type="text" name="title" required placeholder="e.g. Photosynthesis Quiz"
+                    style="width:100%;padding:0.6rem;border:1px solid #ccc;border-radius:8px;margin-bottom:1rem;font-size:0.95rem;">
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+                    <div>
+                        <label style="display:block;margin-bottom:0.4rem;font-weight:600;">Course</label>
+                        <select name="course" required style="width:100%;padding:0.6rem;border:1px solid #ccc;border-radius:8px;">
+                            <option value="">-- Select Course --</option>
+                            {% for c in course_choices %}
+                            <option value="{{ c }}">{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block;margin-bottom:0.4rem;font-weight:600;">Semester</label>
+                        <select name="semester" required style="width:100%;padding:0.6rem;border:1px solid #ccc;border-radius:8px;">
+                            <option value="">-- Select Semester --</option>
+                            {% for s in sem_choices %}
+                            <option value="{{ s }}">Semester {{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" style="background:var(--deep);color:#fff;padding:0.7rem 1.8rem;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;">
+                    Publish Quiz
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

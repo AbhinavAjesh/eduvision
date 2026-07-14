@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Leave Requests - EDUVISION</title>
+
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #F4F6F9;
+    --white: #ffffff;
+
+    --success: #22c55e;
+    --danger: #ef4444;
+    --radius: 12px;
+    --padding: 1rem;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* BODY */
+
+body {
+    background: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+
+.topbar{
+    width:100%;
+    height:65px;
+    background:var(--white);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    border-bottom:1px solid rgba(0,0,0,0.08);
+}
+
+.logo img{
+    height:34px;
+}
+
+.back-btn{
+    background:var(--accent);
+    color:white;
+    padding:6px 14px;
+    border-radius:6px;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.back-btn:hover{
+    opacity:0.9;
+}
+
+/* PAGE */
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: var(--dark);
+}
+
+/* TABLE */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+th, td {
+    padding: 1rem 1.2rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+th {
+    background: var(--deep);
+    color: white;
+    font-weight: 600;
+}
+
+tr:hover {
+    background: rgba(80,140,155,0.15);
+}
+
+.status {
+    padding: 0.4rem 1rem;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.pending  { background: #ca8a04; color: white; }
+.approved { background: var(--success); color: white; }
+.rejected { background: var(--danger); color: white; }
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    margin-right: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-approve { background: var(--success); color: white; }
+.btn-reject  { background: var(--danger); color: white; }
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+.no-leaves {
+    text-align: center;
+    color: #777;
+    font-size: 1.3rem;
+    padding: 4rem;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+
+<div class="logo">
+<img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+</div>
+
+<a href="javascript:history.back()" class="back-btn">← Back</a>
+
+</div>
+
+
+<div class="container">
+<h2>Teacher Leave Requests</h2>
+
+{% if leaves %}
+<table>
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Type</th>
+<th>From</th>
+<th>To</th>
+<th>Description</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for leave in leaves %}
+<tr>
+
+<td>{{ leave.teacher.name }}</td>
+<td>{{ leave.leave_type|title }}</td>
+<td>{{ leave.start_date|date:"d M Y" }}</td>
+<td>{{ leave.end_date|date:"d M Y" }}</td>
+<td>{{ leave.description|truncatewords:15 }}</td>
+
+<td>
+<span class="status {{ leave.status }}">
+{{ leave.status|title }}
+</span>
+</td>
+
+<td>
+{% if leave.status == 'pending' %}
+<a href="{% url 'approve_teacher_leave' leave.id %}" class="btn btn-approve">Approve</a>
+<a href="{% url 'reject_teacher_leave' leave.id %}" class="btn btn-reject">Reject</a>
+{% else %}
+<span style="color:#777;">Processed</span>
+{% endif %}
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+{% else %}
+
+<div class="no-leaves">
+No pending teacher leave requests
+</div>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>

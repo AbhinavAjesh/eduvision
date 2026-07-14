@@ -1,0 +1,449 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Student Dashboard - EDUVISION</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+
+    --main-bg: var(--light);
+    --sidebar-bg: var(--dark);
+    --card-bg: var(--white);
+    --panel-bg: var(--white);
+    --border-color: rgba(0,0,0,0.08);
+    --text-color: var(--dark);
+    --muted: #6b7280;
+    --accent-hover: #3e7683;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 14px;
+    --padding: 1.25rem;
+
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    min-height: 100vh;
+    background: var(--main-bg);
+    color: var(--text-color);
+    animation: fadePage 0.5s ease;
+}
+
+@keyframes fadePage {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    border-right: 1px solid rgba(0,0,0,0.06);
+}
+
+
+/* Logo */
+
+.sidebar-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+
+/* Logo Image */
+.sidebar-logo img {
+    width: 170px;
+    height: auto;
+}
+
+
+/* ===== NAVIGATION ===== */
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+   gap: 12px;
+}
+
+
+/* ALL main sidebar items SAME styling */
+.sidebar nav a,
+.sidebar nav .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    width: 100%;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #201E43;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active,
+.sidebar nav .dropdown-toggle:hover {
+    background: rgba(80, 140, 155, 0.12);
+    color: var(--accent);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+        padding: 0.5rem 0.5rem;
+    }
+
+    .sidebar-logo img {
+        width: 45px;
+        margin: -10px 0 10px 0;
+    }
+
+    .sidebar span {
+        display: none;
+    }
+}
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.topbar {
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: var(--padding);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.topbar .user {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.topbar .user a {
+    color: var(--deep);
+    text-decoration: none;
+    font-weight: 600;
+    position: relative;
+}
+
+.topbar .user a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 0%;
+    height: 2px;
+    background: var(--accent);
+    transition: width 0.25s ease;
+}
+
+.topbar .user a:hover::after {
+    width: 100%;
+}
+
+.dashboard {
+    padding: var(--padding);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.2rem;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+}
+
+.card h3 {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+}
+
+.card .value {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--deep);
+}
+
+.up { color: var(--success); }
+.down { color: var(--danger); }
+
+.chart-card {
+    grid-column: span 2;
+    height: 420px;
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem;
+}
+
+.chart-card h3 {
+    flex-shrink: 0;
+    margin-bottom: 1rem;
+}
+
+.chart-container {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+@media (max-width: 768px) {
+    .sidebar { width: 70px; }
+    .sidebar img { max-width: 40px; }
+    .sidebar nav a span { display: none; }
+    .chart-card { grid-column: span 1; height: 360px; }
+
+}
+
+/* ===== DROPDOWN ===== */
+
+.dropdown {
+    display: block;
+    width: 100%;
+}
+.dropdown-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* Hover effect */
+.sidebar nav .dropdown-toggle:hover {
+    background: rgba(80,140,155,0.08);
+    color: var(--accent);
+    transform: translateX(4px);
+}
+
+/* Arrow */
+.arrow {
+    margin-left: auto;
+}.
+/* Rotate arrow when active */
+.dropdown.active .arrow {
+    transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    padding-left: 20px;
+}
+
+/* Submenu links */
+.dropdown-menu a {
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+/* Sub link hover */
+.dropdown-menu a:hover {
+    background: #f1f5f9;
+    color: var(--accent);
+}
+
+.dropdown.active .dropdown-menu {
+    max-height: 300px;
+}
+
+.sidebar nav a,
+.sidebar nav .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    width: 100%;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: #201E43;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<aside class="sidebar">
+    <!-- Logo instead of text -->
+    <div class="sidebar-logo">
+    <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+</div>
+
+   <nav>
+
+<a class="active" href="{% url 'studenthome' %}">🏠 <span>Home</span></a>
+<a href="{% url 'st_view_timetable' %}">📅 <span>Timetable</span></a>
+<a href="{% url 'student_attendance' %}">🧾 <span>Attendance</span></a>
+<a href="{% url 'view_material_student' %}">📚 <span>Materials</span></a>
+
+<div class="dropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+        📊 <span>Assessments</span>
+        <span class="arrow">▾</span>
+    </div>
+
+    <div class="dropdown-menu">
+        <a href="{% url 'std_assessments' %}">📝 Assessments</a>
+        <a href="{% url 'student_my_marks' %}">📊 My Marks</a>
+        <a href="{% url 'student_my_assessments' %}">📈 My Results</a>
+    </div>
+</div>
+
+<div class="dropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+        📤 <span>Leave</span>
+        <span class="arrow">▾</span>
+    </div>
+
+    <div class="dropdown-menu">
+        <a href="{% url 'st_leavelist' %}">My Leave Requests</a>
+        <a href="{% url 'leave_apply' %}">Apply for Leave</a>
+    </div>
+</div>
+
+<a href="{% url 'student_quizzes' %}">📝 <span>My Quizzes</span></a>
+
+<a href="/complaint_form/">👨‍🏫 <span>Faculty Eval</span></a>
+
+</nav>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div class="user">
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <section class="dashboard">
+        <div class="card">
+            <h3>Welcome</h3>
+            <div class="value">{{ student.name|default:"Student" }}</div>
+            <div style="margin-top:0.5rem; color:var(--muted);">
+                {{ student.course }} • {{ student.semester|default:"—" }}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Attendance</h3>
+            <div class="value">
+                {{ attendance_percent }}%
+                <span class="{{ attendance_status_class }}">
+                    {% if attendance_percent >= 75 %}Good{% else %}Needs Improvement{% endif %}
+                </span>
+            </div>
+            <div style="margin-top:0.6rem; color:var(--muted); font-size:0.9rem;">
+                Present: {{ present_days }} / {{ total_days }} days
+            </div>
+        </div>
+
+        <div class="card chart-card">
+            <h3>Attendance by Hour Slot</h3>
+            <div class="chart-container">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const ctx = document.getElementById('attendanceChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [
+            {
+                label: 'Total Classes',
+                data: {{ chart_total_json|safe }},
+                borderColor: '#94a3b8',
+                backgroundColor: 'rgba(148,163,184,0.2)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2,
+                pointBackgroundColor: '#94a3b8',
+                pointBorderColor: '#fff',
+                pointRadius: 4
+            },
+            {
+                label: 'Attended',
+                data: {{ chart_attended_json|safe }},
+                borderColor: '#16a34a',
+                backgroundColor: 'rgba(22,163,74,0.2)',
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2,
+                pointBackgroundColor: '#16a34a',
+                pointBorderColor: '#fff',
+                pointRadius: 4
+            }
+        ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+
+function toggleDropdown(element) {
+    const dropdowns = document.querySelectorAll(".dropdown");
+
+    dropdowns.forEach(d => {
+        if (d !== element.parentElement) {
+            d.classList.remove("active");
+        }
+    });
+
+    element.parentElement.classList.toggle("active");
+}
+</script>
+
+</body>
+</html>

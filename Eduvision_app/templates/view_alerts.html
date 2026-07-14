@@ -1,0 +1,149 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Alerts</title>
+
+<style>
+
+body{
+background:#f4f7fb;
+font-family:Arial;
+padding:30px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+h2{
+margin-bottom:10px;
+}
+
+.alert-box{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.05);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #eee;
+text-align:left;
+}
+
+th{
+background:#f8fafc;
+}
+
+.unread{
+background:#fff7ed;
+}
+
+.btn{
+padding:6px 12px;
+background:#508C9B;
+color:white;
+text-decoration:none;
+border-radius:6px;
+font-size:13px;
+}
+
+.btn:hover{
+opacity:0.8;
+}
+
+.no-alert{
+text-align:center;
+padding:20px;
+color:#64748b;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>⚠ Student Alerts</h2>
+
+<p>
+Total Alerts : <b>{{ total_alerts }}</b> |
+Unread : <b>{{ unread_alerts }}</b>
+</p>
+
+<div class="alert-box">
+
+<table>
+
+<tr>
+<th>Student</th>
+<th>Student ID</th>
+<th>Message</th>
+<th>Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+{% for alert in alerts %}
+
+<tr class="{% if not alert.is_read %}unread{% endif %}">
+
+<td>{{ alert.student.name }}</td>
+
+<td>{{ alert.student.student_id }}</td>
+
+<td>{{ alert.message }}</td>
+
+<td>{{ alert.created_at|date:"M d, H:i" }}</td>
+
+<td>
+{% if alert.is_read %}
+Read
+{% else %}
+Unread
+{% endif %}
+</td>
+
+<td>
+
+{% if not alert.is_read %}
+
+<a href="{% url 'mark_alert_read' alert.id %}" class="btn">
+Mark Read
+</a>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="6" class="no-alert">
+No alerts available
+</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+</body>
+</html>

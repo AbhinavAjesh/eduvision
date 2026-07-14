@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Complaints</title>
+
+<style>
+
+/* Prevent overflow */
+*{
+box-sizing:border-box;
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+    background-color: #EEEEEE;
+    margin: 0;
+}
+
+/* TOP BAR */
+
+.topbar{
+    width:100%;
+    height:70px;
+    background:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    border-bottom:2px solid #d6e3ea;
+}
+
+.logo img{
+    height:40px;
+}
+
+.back-btn{
+    background:#134B70;
+    color:white;
+    padding:8px 16px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:14px;
+}
+
+.back-btn:hover{
+    background:#201E43;
+}
+
+/* PAGE CONTAINER */
+
+.container{
+    padding:30px;
+}
+
+h1 {
+    text-align: center;
+    color: #201E43;
+    margin-bottom: 30px;
+}
+
+.message {
+    background-color: #2ecc71;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+thead {
+    background-color: #134B70;
+    color: #EEEEEE;
+}
+
+th, td {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 15px;
+}
+
+tbody tr {
+    border-bottom: 1px solid #dcdcdc;
+    transition: 0.3s;
+}
+
+tbody tr:hover {
+    background-color: #508C9B;
+    color: white;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pending { background: #ffcc00; color: #333; }
+.resolved { background: #2ecc71; color: white; }
+.rejected { background: #e74c3c; color: white; }
+
+.view-btn {
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    background: #201E43;
+    color: white;
+    font-weight: 600;
+}
+
+.view-btn:hover {
+    opacity: 0.85;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+
+<div class="logo">
+<img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+</div>
+
+<a href="javascript:history.back()" class="back-btn">
+← Back
+</a>
+
+</div>
+
+
+<div class="container">
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<h1>Student Complaints</h1>
+
+<table>
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Student</th>
+    <th>Teacher</th>
+    <th>Type</th>
+    <th>Status</th>
+    <th>Date</th>
+    <th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+{% for c in complaints %}
+<tr>
+    <td>{{ c.id }}</td>
+    <td>{{ c.user }}</td>
+    <td>{{ c.teacher }}</td>
+    <td>{{ c.complaint_type }}</td>
+
+    <td>
+        {% if c.status == "Pending" %}
+            <span class="status pending">Pending</span>
+        {% elif c.status == "Resolved" %}
+            <span class="status resolved">Resolved</span>
+        {% else %}
+            <span class="status rejected">Rejected</span>
+        {% endif %}
+    </td>
+
+    <td>{{ c.created_at|date:"d M Y" }}</td>
+
+    <td>
+        <a href="{% url 'read_complaints' c.id %}" class="view-btn">
+            View
+        </a>
+    </td>
+</tr>
+
+{% empty %}
+<tr>
+    <td colspan="7" style="text-align:center; padding:20px;">
+        No complaints found
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+</div>
+
+</body>
+</html>

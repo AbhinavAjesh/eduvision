@@ -1,0 +1,315 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ student.name }} - Timetable</title>
+
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+
+    --border: rgba(32,30,67,0.08);
+    --soft-accent: rgba(80,140,155,0.12);
+
+    font-family: "Poppins", system-ui, sans-serif;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background: linear-gradient(135deg, #f7f8fb, var(--light));
+    color:var(--dark);
+}
+
+/* ===== TOP BAR ===== */
+
+.topbar{
+    height:65px;
+    background:var(--white);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 40px;
+    border-bottom:1px solid var(--border);
+}
+
+/* left section */
+.topbar-left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+/* logo */
+.logo{
+    height:40px;
+}
+
+/* title */
+.topbar-title{
+    font-size:16px;
+    font-weight:600;
+    color:var(--deep);
+}
+
+/* back button */
+.back-btn{
+    padding:8px 18px;
+    background:var(--accent);
+    color:var(--white);
+    text-decoration:none;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:500;
+    transition:.25s ease;
+}
+
+.back-btn:hover{
+    background:var(--deep);
+}
+
+/* ===== PAGE CONTENT ===== */
+
+.page-content{
+    padding:40px 60px;
+}
+
+/* ===== PAGE TITLE ===== */
+
+h2{
+    text-align:center;
+    margin-bottom:35px;
+    font-size:24px;
+    font-weight:600;
+}
+
+/* ===== WRAPPER ===== */
+
+.timetable-wrapper{
+    background:var(--white);
+    border-radius:14px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.06);
+    border:2px solid var(--deep);
+    overflow:hidden;
+}
+
+/* ===== GRID ===== */
+
+.timetable{
+    display:grid;
+    grid-template-columns:170px repeat(7, 1fr);
+    border-top:2px solid var(--deep);
+    border-left:2px solid var(--deep);
+}
+
+/* ===== CELLS ===== */
+
+.cell{
+    border-right:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    min-height:95px;
+    padding:14px 12px;
+    font-size:13px;
+    background:var(--white);
+    transition:.2s ease;
+}
+
+.cell:hover{
+    background:rgba(80,140,155,0.05);
+}
+
+/* ===== HEADER ===== */
+
+.header{
+    background:var(--light);
+    font-weight:600;
+    text-align:center;
+    font-size:13px;
+}
+
+/* ===== DAY COLUMN ===== */
+
+.time{
+    background:var(--light);
+    font-weight:600;
+    text-align:center;
+    color:var(--deep);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* ===== SUBJECT SLOT ===== */
+
+.slot{
+    background:var(--soft-accent);
+    border-radius:10px;
+    padding:10px;
+    font-size:12px;
+    font-weight:500;
+    text-align:center;
+    box-shadow: inset 0 0 0 1px rgba(80,140,155,0.25);
+}
+
+/* faculty */
+
+.faculty{
+    margin-top:6px;
+    font-size:11px;
+    color:var(--deep);
+}
+
+/* ===== STATUS BADGE ===== */
+
+.status{
+    margin-top:8px;
+    font-size:10px;
+    font-weight:600;
+    padding:5px 12px;
+    border-radius:30px;
+    display:inline-block;
+}
+
+/* statuses */
+
+.present{
+    background:rgba(80,140,155,0.25);
+    color:var(--deep);
+}
+
+.absent{
+    background:rgba(32,30,67,0.15);
+}
+
+.pending{
+    background:rgba(19,75,112,0.20);
+}
+
+.not-marked{
+    background:rgba(0,0,0,0.08);
+}
+
+/* ===== EMPTY ===== */
+
+.empty{
+    color:rgba(32,30,67,0.35);
+    font-style:italic;
+    text-align:center;
+    margin-top:25px;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media(max-width:1100px){
+
+    .page-content{
+        padding:25px;
+    }
+
+    .timetable-wrapper{
+        overflow-x:auto;
+    }
+
+    .timetable{
+        min-width:1000px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== TOP BAR ===== -->
+
+<div class="topbar">
+
+    <div class="topbar-left">
+        <img src="{% static 'img/eduvision_logo.png' %}" class="logo">
+        
+    </div>
+
+    <a href="{% url 'studenthome' %}" class="back-btn">← Back</a>
+
+</div>
+
+<div class="page-content">
+
+<h2>{{ student.name }} – {{ student.course }} ({{ student.semester }})</h2>
+
+<div class="timetable-wrapper">
+<div class="timetable">
+
+<!-- Header Row -->
+
+<div class="cell header">Day</div>
+
+{% for h in hour_slots %}
+<div class="cell header">Hour {{ h }}</div>
+{% endfor %}
+
+<!-- Days -->
+
+{% for day_num, day_name in days %}
+
+<div class="cell time">{{ day_name }}</div>
+
+{% for h in hour_slots %}
+
+<div class="cell">
+
+{% with found=False %}
+
+{% for entry in timetable_hours %}
+
+{% if entry.slot.hour == h and entry.slot.date.weekday == day_num %}
+
+<div class="slot">
+
+{{ entry.slot.timetable.subject }}
+
+<div class="faculty">
+{{ entry.slot.timetable.faculty.name }}
+</div>
+
+<div class="status {{ entry.status_class }}">
+{{ entry.status }}
+</div>
+
+</div>
+
+{% with found=True %}{% endwith %}
+
+{% endif %}
+
+{% endfor %}
+
+{% if not found %}
+<div class="empty">—</div>
+{% endif %}
+
+{% endwith %}
+
+</div>
+
+{% endfor %}
+
+{% endfor %}
+
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

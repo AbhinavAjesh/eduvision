@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student List with Attendance</title>
+
+<style>
+
+body{
+    font-family:"Poppins",sans-serif;
+    background:#EEEEEE;
+    margin:0;
+}
+
+/* TOP BAR */
+
+.topbar{
+    width:100%;
+    height:70px;
+    background:#ffffff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 40px;
+    border-bottom:2px solid #d6e3ea;
+    box-sizing:border-box;
+}
+
+/* LOGO */
+
+.logo{
+    display:flex;
+    align-items:center;
+}
+
+.logo img{
+    height:40px;
+}
+
+/* BACK BUTTON */
+
+.back-btn{
+    background:#e6ebef;
+    color:#134B70;
+    padding:8px 16px;
+    border-radius:10px;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:600;
+}
+
+.back-btn:hover{
+    background:#d6dde3;
+}
+
+/* PAGE CONTENT */
+
+.container{
+    padding:40px 60px;
+}
+
+h1{
+    text-align:center;
+    color:#201E43;
+    margin-bottom:40px;
+}
+
+/* COURSE TITLE */
+
+.course-title{
+    color:#134B70;
+    margin:50px 0 10px 0;
+    font-size:1.9rem;
+}
+
+/* SEMESTER TITLE */
+
+.semester-title{
+    color:#201E43;
+    margin:20px 0 10px 10px;
+    font-size:1.2rem;
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 5px 20px rgba(0,0,0,0.12);
+    margin-bottom:40px;
+}
+
+thead{
+    background:#134B70;
+    color:white;
+}
+
+th,td{
+    padding:14px 18px;
+    text-align:left;
+    font-size:15px;
+}
+
+tbody tr{
+    border-bottom:1px solid #dcdcdc;
+}
+
+tbody tr:hover{
+    background:#508C9B;
+    color:white;
+}
+
+/* PROFILE IMAGE */
+
+.profile-img{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid #134B70;
+}
+
+/* ATTENDANCE COLORS */
+
+.attendance-cell{
+    font-weight:600;
+}
+
+.attendance-high{color:#1e8e3e;}
+.attendance-medium{color:#fbbc05;}
+.attendance-low{color:#ea4335;}
+.attendance-none{color:#999;font-style:italic;}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+
+    <div class="logo">
+        <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision">
+    </div>
+
+    <a href="javascript:history.back()" class="back-btn">
+        ← Back
+    </a>
+
+</div>
+
+<div class="container">
+
+<h1>Students – Grouped by Course</h1>
+
+{% if users %}
+
+{% regroup users by course as users_by_course %}
+
+{% for course in users_by_course %}
+
+<h2 class="course-title">
+    {{ course.grouper|default:"No Course Assigned" }}
+    <small style="color:#666;font-size:0.8em;">
+        ({{ course.list|length }} student{{ course.list|length|pluralize }})
+    </small>
+</h2>
+
+{% regroup course.list by semester as semester_list %}
+
+{% for sem in semester_list %}
+
+<h3 class="semester-title">
+Semester {{ sem.grouper }}
+</h3>
+
+<table>
+
+<thead>
+<tr>
+<th>Image</th>
+<th>Student ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Semester</th>
+<th>Batch</th>
+<th>Phone</th>
+<th>Attendance %</th>
+<th>Verified</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for student in sem.list %}
+
+<tr>
+
+<td>
+{% if student.image %}
+<img src="{{ student.image.url }}" class="profile-img">
+{% else %}
+No Image
+{% endif %}
+</td>
+
+<td>{{ student.student_id }}</td>
+<td>{{ student.name|default:"—" }}</td>
+<td>{{ student.email_id|default:"—" }}</td>
+<td>{{ student.semester|default:"—" }}</td>
+<td>{{ student.batch|default:"—" }}</td>
+<td>{{ student.phone_number|default:"—" }}</td>
+
+<td class="attendance-cell
+{% if student.attendance_percent >= 85 %}attendance-high
+{% elif student.attendance_percent >= 65 %}attendance-medium
+{% elif student.attendance_percent > 0 %}attendance-low
+{% else %}attendance-none{% endif %}">
+
+{% if student.total_days > 0 %}
+{{ student.attendance_percent|floatformat:1 }}%
+{% else %}
+—
+{% endif %}
+
+</td>
+
+<td>{{ student.verified|yesno:"Yes,No,Pending" }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+
+{% endfor %}
+{% endfor %}
+
+{% else %}
+
+<p style="text-align:center;color:#777;margin:80px 0;font-size:1.2rem;">
+No students registered yet.
+</p>
+
+{% endif %}
+
+</div>
+
+</body>
+</html>

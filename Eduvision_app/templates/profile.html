@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile</title>
+
+    <style>
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 18px;
+            background: #ff9eb5;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            background: #ff7796;
+        }
+
+        .profile-card {
+            background: #fff;
+            width: 340px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            padding: 30px 20px;
+            animation: fadeIn 1s ease-in-out;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 0 25px rgba(255, 182, 193, 0.6);
+        }
+
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ffb6c1;
+            margin-bottom: 15px;
+            animation: popIn 1s ease;
+        }
+
+        .profile-card h1 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .profile-card h3 {
+            color: #666;
+            margin: 6px 0;
+            font-weight: 500;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .edit-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 18px;
+            background: #ff9eb5;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .edit-btn:hover {
+            background: #ff7796;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Back Button Added -->
+    <a href="javascript:history.back()" class="back-btn">← Back</a>
+
+    <div class="profile-card">
+        {% if student.image %}
+            <img src="{{ student.image.url }}" alt="Profile Image" class="profile-image">
+        {% else %} 
+            no image
+        {% endif %}
+
+        <h1>{{ student.name }}</h1>
+        <h3>ID: {{ student.student_id }}</h3>
+        <h3>Batch: {{ student.batch }}</h3>
+        <h3>Semester: {{ student.semester }}</h3>
+        <h3>Course: {{ student.course }}</h3>
+        <h3>Phone: {{ student.phone_number }}</h3>
+        <h3>Email: {{ student.email_id }}</h3>
+        <h3>DOB: {{ student.dateofbirth }}</h3>
+
+        <a href="{% url 'edituser_profile' %}" class="edit-btn">Edit Profile</a>
+        <a href="{% url 'logout' %}" class="edit-btn">Logout</a>
+    </div>
+</body>
+</html>

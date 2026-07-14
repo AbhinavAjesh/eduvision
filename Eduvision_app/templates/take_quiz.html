@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ quiz.title }}</title>
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+    font-family: "Poppins", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--light); min-height: 100vh; padding: 2rem 1rem; color: var(--dark); }
+.container { max-width: 780px; margin: 0 auto; }
+.header { background: var(--deep); color: #fff; border-radius: 14px; padding: 1.4rem 1.8rem; margin-bottom: 1.8rem; }
+.header h1 { font-size: 1.3rem; }
+.header p { font-size: 0.85rem; opacity: 0.8; margin-top: 0.3rem; }
+.question-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.question-card h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--dark); }
+.option-label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.9rem;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 0.93rem;
+}
+.option-label:hover { background: #eef2ff; border-color: var(--accent); }
+input[type=radio]:checked + .option-label { background: #dbeafe; border-color: var(--deep); font-weight: 600; }
+.submit-btn {
+    background: var(--deep); color: #fff;
+    padding: 0.8rem 2.5rem; border: none;
+    border-radius: 10px; font-size: 1.05rem;
+    font-weight: 600; cursor: pointer; margin-top: 1rem;
+    transition: background 0.2s;
+}
+.submit-btn:hover { background: var(--dark); }
+.back-link { display: inline-block; margin-bottom: 1rem; color: var(--deep); font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+    <a href="{% url 'studenthome' %}" class="back-link">← Back to Dashboard</a>
+
+    <div class="header">
+        <h1>{{ quiz.title }}</h1>
+        <p>{{ questions|length }} Questions &nbsp;|&nbsp; {{ quiz.course }} — Semester {{ quiz.semester }}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        {% for q in questions %}
+        <div class="question-card">
+            <h3>Q{{ forloop.counter }}. {{ q.question_text }}</h3>
+
+            {% for letter, text in q.option_a|yesno:"A,A"|cut:"A" %}{% endfor %}
+
+            <div>
+                <input type="radio" name="q_{{ q.id }}" id="q{{ q.id }}_A" value="A" required style="display:none;">
+                <label for="q{{ q.id }}_A" class="option-label"><strong>A.</strong> {{ q.option_a }}</label>
+            </div>
+            <div>
+                <input type="radio" name="q_{{ q.id }}" id="q{{ q.id }}_B" value="B" style="display:none;">
+                <label for="q{{ q.id }}_B" class="option-label"><strong>B.</strong> {{ q.option_b }}</label>
+            </div>
+            <div>
+                <input type="radio" name="q_{{ q.id }}" id="q{{ q.id }}_C" value="C" style="display:none;">
+                <label for="q{{ q.id }}_C" class="option-label"><strong>C.</strong> {{ q.option_c }}</label>
+            </div>
+            <div>
+                <input type="radio" name="q_{{ q.id }}" id="q{{ q.id }}_D" value="D" style="display:none;">
+                <label for="q{{ q.id }}_D" class="option-label"><strong>D.</strong> {{ q.option_d }}</label>
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="submit-btn">Submit Quiz</button>
+    </form>
+</div>
+
+<script>
+// Highlight selected option visually
+document.querySelectorAll('input[type=radio]').forEach(radio => {
+    radio.addEventListener('change', () => {
+        const name = radio.name;
+        document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+            r.nextElementSibling.style.background = '';
+            r.nextElementSibling.style.borderColor = '#ddd';
+            r.nextElementSibling.style.fontWeight = '';
+        });
+        radio.nextElementSibling.style.background = '#dbeafe';
+        radio.nextElementSibling.style.borderColor = '#134B70';
+        radio.nextElementSibling.style.fontWeight = '600';
+    });
+});
+
+// Prevent submit if any question unanswered
+document.querySelector('form').addEventListener('submit', e => {
+    const names = [...new Set([...document.querySelectorAll('input[type=radio]')].map(r => r.name))];
+    for (const name of names) {
+        if (!document.querySelector(`input[name="${name}"]:checked`)) {
+            e.preventDefault();
+            alert('Please answer all questions before submitting.');
+            return;
+        }
+    }
+});
+</script>
+</body>
+</html>

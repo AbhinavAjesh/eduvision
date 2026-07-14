@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Student Profile</title>
+    <style>
+        body {
+            background: #f5f6fa;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            width: 45%;
+            margin: auto;
+            margin-top: 50px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2980b9;
+            color: white;
+            border: none;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1f6391;
+        }
+        img {
+            margin-top: 10px;
+            width: 120px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Edit Student Profile</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Name</label>
+        <input type="text" name="name" value="{{ student.name }}" required>
+
+        <label>Student ID</label>
+        <input type="text" value="{{ student.student_id }}" readonly>
+
+        <label>Email</label>
+        <input type="email" name="email_id" value="{{ student.email_id }}">
+
+        <label>Phone Number</label>
+        <input type="text" name="phone_number" value="{{ student.phone_number }}">
+
+        <label>Course</label>
+        <select name="course">
+            {% for c, v in student.COURSE_CHOICES %}
+                <option value="{{ c }}" {% if student.course == c %}selected{% endif %}>
+                    {{ v }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Semester</label>
+        <select name="semester">
+            {% for s, v in student.SEM_CHOICES %}
+                <option value="{{ s }}" {% if student.semester == s %}selected{% endif %}>
+                    {{ v }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Batch</label>
+        <input type="text" name="batch" value="{{ student.batch }}">
+
+        <label>Date of Birth</label>
+        <input type="date" name="dateofbirth" value="{{ student.dateofbirth|date:'Y-m-d' }}">
+
+        <label>Password</label>
+        <input type="password" name="password">
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password">
+
+        <label>Profile Image</label>
+        <input type="file" name="image">
+
+        {% if student.image %}
+            <img src="{{ student.image.url }}">
+        {% endif %}
+
+        <button type="submit">Update Profile</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Uploaded Materials</title>
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+
+    <style>
+        :root {
+            --dark: #201E43;
+            --deep: #134B70;
+            --accent: #508C9B;
+            --light: #EEEEEE;
+            --white: #ffffff;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:"Poppins", sans-serif;
+        }
+
+        body{
+            background:var(--light);
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:1rem 2rem;
+            background:var(--white);
+            border-bottom:1px solid rgba(0,0,0,0.06);
+            box-shadow:0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo{
+            height:40px;
+        }
+
+        .back-btn{
+            text-decoration:none;
+            padding:8px 16px;
+            background:var(--deep);
+            color:var(--white);
+            border-radius:8px;
+            font-size:13px;
+            font-weight:500;
+            transition:0.25s ease;
+        }
+
+        .back-btn:hover{
+            background:var(--dark);
+            transform:translateY(-2px);
+        }
+
+        /* ===== CONTENT ===== */
+        .container{
+            padding:40px;
+        }
+
+        h2{
+            margin-bottom:20px;
+            color:var(--dark);
+        }
+
+        table{
+            width:100%;
+            background:var(--white);
+            border-collapse:collapse;
+            border-radius:10px;
+            overflow:hidden;
+            box-shadow:0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        th,td{
+            padding:14px;
+            text-align:left;
+            font-size:14px;
+        }
+
+        th{
+            background:var(--deep);
+            color:var(--white);
+        }
+
+        tr:nth-child(even){
+            background:#f6f8fa;
+        }
+
+        a.download{
+            text-decoration:none;
+            color:var(--accent);
+            font-weight:600;
+        }
+
+        a.download:hover{
+            color:var(--dark);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+    <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo" class="logo">
+    <a href="{% url 'teacherhome' %}" class="back-btn">← Back</a>
+</div>
+
+<!-- ===== MATERIAL LIST ===== -->
+<div class="container">
+    <h2>My Uploaded Materials</h2>
+
+    <table>
+        <tr>
+            <th>Subject</th>
+            <th>Topic</th>
+            <th>Course</th>
+            <th>Semester</th>
+            <th>Document</th>
+        </tr>
+
+        {% for m in materials %}
+        <tr>
+            <td>{{ m.subject }}</td>
+            <td>{{ m.topic }}</td>
+            <td>{{ m.course }}</td>
+            <td>{{ m.semester }}</td>
+            <td>
+                {% if m.document %}
+                    <a class="download" href="{{ m.document.url }}" target="_blank">View</a>
+                {% else %}
+                    No File
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" style="text-align:center;">No materials uploaded yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

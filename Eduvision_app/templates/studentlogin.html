@@ -1,0 +1,246 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login</title>
+
+<style>
+  :root{
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+  }
+
+  *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Poppins, sans-serif;
+  }
+
+  .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      z-index: 1000;
+  }
+
+  /* Subtle accent underline */
+  .topbar::after{
+      content:"";
+      position:absolute;
+      bottom:0;
+      left:0;
+      width:100%;
+      height:2px;
+      background:var(--accent);
+      opacity:0.6;
+  }
+
+  /* Logo image */
+  .logo img{
+      height:34px;
+      width:auto;
+  }
+
+  .nav-links {
+      display: flex;
+  }
+
+  .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      background: var(--deep);
+      color: var(--white);
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: 0.2s ease;
+  }
+
+  .nav-links a:hover {
+      background: var(--dark);
+  }
+
+  body{
+    background: var(--light);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:100vh;
+    padding-top:60px;
+    animation: fadeIn 0.6s ease;
+  }
+
+  @keyframes fadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+  }
+
+  .login-card{
+    width:100%;
+    max-width:380px;
+    background: var(--white);
+    padding:28px 32px;
+    border-radius:14px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.25);
+    border-top:4px solid var(--accent);
+    animation: cardRise 0.5s ease;
+  }
+
+  @keyframes cardRise{
+    from{
+      opacity:0;
+      transform:translateY(12px);
+    }
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  h2{
+    text-align:center;
+    margin-bottom:10px;
+    color:var(--dark);
+    font-size:20px;
+    font-weight:600;
+  }
+
+  p.small{
+    text-align:center;
+    margin-bottom:20px;
+    color:#555;
+    font-size:14px;
+  }
+
+  label{
+    font-size:14px;
+    color:var(--deep);
+    display:block;
+    margin-bottom:6px;
+    font-weight:500;
+  }
+
+  .input-group{
+    margin-bottom:15px;
+  }
+
+  input{
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #d9dee5;
+    font-size:14px;
+    background:#fafbfc;
+    transition: transform 0.15s ease,
+                box-shadow 0.15s ease,
+                border-color 0.2s ease;
+  }
+
+  input:hover{
+    transform:translateY(-1px);
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  input:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(80,140,155,0.15);
+    background:var(--white);
+  }
+
+  .btn{
+    width:100%;
+    padding:12px;
+    background:var(--deep);
+    color:var(--white);
+    font-size:15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    transition: transform 0.15s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease;
+  }
+
+  .btn:hover{
+    background:var(--dark);
+    transform:translateY(-1px);
+    box-shadow:0 6px 14px rgba(0,0,0,0.2);
+  }
+
+  .btn:active{
+    transform:translateY(0);
+    box-shadow:0 2px 6px rgba(0,0,0,0.18);
+  }
+
+  .helper{
+    text-align:center;
+    margin-top:12px;
+  }
+
+  .helper a{
+    font-size:13px;
+    color:var(--deep);
+    text-decoration:none;
+  }
+
+  .helper a:hover{
+    text-decoration:underline;
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="logo">
+        <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+    </div>
+    <div class="nav-links">
+        <a href="javascript:history.back()">← Back</a>
+    </div>
+</div>
+
+<div class="login-card">
+  <h2>Student Login</h2>
+  <p class="small">Sign in with your student ID and password</p>
+
+  <form action="" method="POST">
+    {% csrf_token %}
+
+    <div class="input-group">
+      <label>Student ID</label>
+      <input type="text" id="student_id" name="student_id"
+             placeholder="Enter your student ID" required />
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" name="password"
+             placeholder="Enter password" required>
+    </div>
+
+    <button class="btn">Login</button>
+  </form>
+
+  
+</div>
+
+</body>
+</html>

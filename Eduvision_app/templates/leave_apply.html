@@ -1,0 +1,227 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply Leave | EduVision</title>
+
+<style>
+:root{
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+
+    --border: rgba(0,0,0,0.08);
+    --muted: #6b7280;
+
+    font-family: "Poppins", sans-serif;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    transition: all 0.2s ease;
+}
+
+body{
+    background: var(--light);
+    color: var(--dark);
+    min-height:100vh;
+}
+
+/* ================= TOP BAR ================= */
+
+.topbar{
+    background: var(--white);
+    padding: 1rem 2rem;
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+/* Logo Styling */
+.topbar img{
+    height:40px;
+    width:auto;
+}
+
+/* Back Button in Topbar */
+.topbar .back-btn{
+    text-decoration:none;
+    background: var(--accent);
+    color:white;
+    padding:6px 14px;
+    border-radius:8px;
+    font-size:0.85rem;
+}
+
+.topbar .back-btn:hover{
+    background: var(--deep);
+}
+
+/* ================= MAIN CONTENT ================= */
+
+.container{
+    max-width:600px;
+    margin:3rem auto;
+    padding:0 2rem;
+}
+
+.form-card{
+    background: var(--white);
+    padding:2.5rem;
+    border-radius:18px;
+    border:1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.form-header{
+    margin-bottom:1.8rem;
+    text-align:center;
+}
+
+.form-header h1{
+    font-size:1.8rem;
+    margin-bottom:6px;
+}
+
+.form-header p{
+    color: var(--muted);
+    font-size:0.9rem;
+}
+
+/* ================= FORM ================= */
+
+.input-group{
+    margin-bottom:18px;
+}
+
+label{
+    display:block;
+    font-size:14px;
+    font-weight:600;
+    margin-bottom:6px;
+}
+
+select, input, textarea{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1.8px solid var(--accent);
+    background:#f9fafb;
+    font-size:14px;
+    outline:none;
+}
+
+select:focus, input:focus, textarea:focus{
+    border-color: var(--deep);
+    box-shadow: 0 0 0 3px rgba(19,75,112,0.15);
+    background: var(--white);
+}
+
+textarea{
+    resize:none;
+    min-height:90px;
+}
+
+/* Button */
+
+button{
+    width:100%;
+    padding:13px;
+    background: var(--deep);
+    border:none;
+    border-radius:12px;
+    color: var(--white);
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+button:hover{
+    background: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(19,75,112,0.25);
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <!-- Logo instead of text -->
+    <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+    <a href="{% url 'studenthome' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="container">
+
+    <div class="form-card">
+
+        <div class="form-header">
+            <h1>Apply Leave</h1>
+            <p>Submit your leave request for approval</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <label>Student Name</label>
+                <input type="text" value="{{ student.name }}" readonly>
+            </div>
+
+            <div class="input-group">
+                <label>Leave Type</label>
+                <select name="leave_type" required>
+                    <option value="">-- Select Leave Type --</option>
+                    <option value="medical">Medical Leave</option>
+                    <option value="personal">Personal Leave</option>
+                    <option value="onduty">On Duty Leave</option>
+                    <option value="emergency">Emergency Leave</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Teacher</label>
+                <select name="teacher" required>
+                    <option value="">-- Select Teacher --</option>
+                    {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}">
+                            {{ teacher.name }} ({{ teacher.Department }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Start Date</label>
+                <input type="date" name="start_date" required>
+            </div>
+
+            <div class="input-group">
+                <label>End Date</label>
+                <input type="date" name="end_date" required>
+            </div>
+
+            <div class="input-group">
+                <label>Reason</label>
+                <textarea name="description" placeholder="Enter reason for leave" required></textarea>
+            </div>
+
+            <button type="submit">Apply Leave</button>
+
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

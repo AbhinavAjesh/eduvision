@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Timetable</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .box {
+            width: 420px;
+            background: #ffffff;
+            padding: 30px 28px;
+            border-radius: 18px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+            animation: popUp 0.8s ease;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #203a43;
+            font-size: 26px;
+            letter-spacing: 0.5px;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 14px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 6px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #f9fbff;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3f87ff;
+            box-shadow: 0 0 0 3px rgba(63,135,255,0.2);
+            background: #fff;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 26px;
+            padding: 12px;
+            background: linear-gradient(135deg, #3f87ff, #2f5bea);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            box-shadow: 0 15px 30px rgba(63,135,255,0.45);
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 20px 45px rgba(63,135,255,0.65);
+        }
+
+        @keyframes popUp {
+            from { opacity: 0; transform: scale(0.9) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Edit Timetable</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Teacher Name</label>
+        <input type="text" value="{{ timetable.faculty.name }}" readonly>
+
+        <label>Subject</label>
+        <input type="text" name="subject" value="{{ timetable.subject }}" required>
+
+        <label>Course</label>
+        <select name="course" required>
+            <option value="">Select Course</option>
+            <option value="BSC IT" {% if timetable.course == "BSC IT" %}selected{% endif %}>BSC IT</option>
+            <option value="BSC CS" {% if timetable.course == "BSC CS" %}selected{% endif %}>BSC CS</option>
+            <option value="BCA" {% if timetable.course == "BCA" %}selected{% endif %}>BCA</option>
+            <option value="BSC AI" {% if timetable.course == "BSC AI" %}selected{% endif %}>BSC AI</option>
+            <option value="BSC MATHS" {% if timetable.course == "BSC MATHS" %}selected{% endif %}>BSC MATHS</option>
+            <option value="BSC CHEMISTRY" {% if timetable.course == "BSC CHEMISTRY" %}selected{% endif %}>BSC CHEMISTRY</option>
+            <option value="BSC PHYSICS" {% if timetable.course == "BSC PHYSICS" %}selected{% endif %}>BSC PHYSICS</option>
+            <option value="BBA" {% if timetable.course == "BBA" %}selected{% endif %}>BBA</option>
+            <option value="BSC PYSCHOLOGY" {% if timetable.course == "BSC PYSCHOLOGY" %}selected{% endif %}>BSC PYSCHOLOGY</option>
+            <option value="BSC GEOLOGY" {% if timetable.course == "BSC GEOLOGY" %}selected{% endif %}>BSC GEOLOGY</option>
+            <option value="BA GRAPHICS" {% if timetable.course == "BA GRAPHICS" %}selected{% endif %}>BA GRAPHICS</option>
+            <option value="BA MALAYALAM" {% if timetable.course == "BA MALAYALAM" %}selected{% endif %}>BA MALAYALAM</option>
+        </select>
+
+        <label>Select Week (any date)</label>
+        <input type="date" id="weekPicker" value="{{ timetable.start_date|date:'Y-m-d' }}" required>
+
+        <input type="hidden" name="start_date" id="start_date" value="{{ timetable.start_date|date:'Y-m-d' }}">
+        <input type="hidden" name="end_date" id="end_date" value="{{ timetable.end_date|date:'Y-m-d' }}">
+
+        <label>Semester</label>
+        <select name="semester" required>
+            <option value="1" {% if timetable.semester == 1 %}selected{% endif %}>1</option>
+            <option value="2" {% if timetable.semester == 2 %}selected{% endif %}>2</option>
+            <option value="3" {% if timetable.semester == 3 %}selected{% endif %}>3</option>
+            <option value="4" {% if timetable.semester == 4 %}selected{% endif %}>4</option>
+            <option value="5" {% if timetable.semester == 5 %}selected{% endif %}>5</option>
+            <option value="6" {% if timetable.semester == 6 %}selected{% endif %}>6</option>
+            <option value="7" {% if timetable.semester == 7 %}selected{% endif %}>7</option>
+            <option value="8" {% if timetable.semester == 8 %}selected{% endif %}>8</option>
+        </select>
+
+        <button type="submit">Update Timetable</button>
+    </form>
+</div>
+
+<script>
+function updateWeekRange(value) {
+    if (!value) {
+        return;
+    }
+
+    const selectedDate = new Date(value);
+    const day = selectedDate.getDay();
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+
+    const start = new Date(selectedDate);
+    start.setDate(selectedDate.getDate() + diffToMonday);
+
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+
+    document.getElementById("start_date").value = start.toISOString().split("T")[0];
+    document.getElementById("end_date").value = end.toISOString().split("T")[0];
+}
+
+const weekPicker = document.getElementById("weekPicker");
+weekPicker.addEventListener("change", function () {
+    updateWeekRange(this.value);
+});
+
+updateWeekRange(weekPicker.value);
+</script>
+
+</body>
+</html>

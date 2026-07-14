@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Attendance</title>
+
+    <style>
+        :root{
+            --dark: #201E43;
+            --deep: #134B70;
+            --accent: #508C9B;
+            --light: #EEEEEE;
+            --white: #ffffff;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family: "Poppins", Arial, sans-serif;
+            background: var(--light);
+            min-height:100vh;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        /* ===== Fade In Animation ===== */
+        @keyframes fadeIn{
+            from{ opacity:0; }
+            to{ opacity:1; }
+        }
+
+        /* ================= TOP BAR ================= */
+        .topbar{
+            background: var(--white);
+            padding:18px 40px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            box-shadow:0 4px 15px rgba(0,0,0,0.05);
+            border-bottom:2px solid var(--deep);
+        }
+
+        .topbar h2{
+            color: var(--dark);
+            font-weight:600;
+            font-size:20px;
+        }
+
+        .back-btn{
+            padding:8px 18px;
+            background: var(--deep);
+            color: var(--white);
+            text-decoration:none;
+            border-radius:8px;
+            font-size:14px;
+            transition:all 0.3s ease;
+        }
+
+        .back-btn:hover{
+            background: var(--dark);
+            transform: translateY(-2px);
+        }
+
+        /* ================= MAIN SECTION ================= */
+
+        .container{
+            padding:40px 20px;
+        }
+
+        .card{
+            background: var(--white);
+            padding:30px;
+            border-radius:16px;
+            box-shadow:0 15px 35px rgba(0,0,0,0.06);
+            max-width:950px;
+            margin:auto;
+            animation: slideUp 0.6s ease;
+        }
+
+        /* ===== Slide Up Animation ===== */
+        @keyframes slideUp{
+            from{
+                transform: translateY(20px);
+                opacity:0;
+            }
+            to{
+                transform: translateY(0);
+                opacity:1;
+            }
+        }
+
+        /* ================= SUMMARY ================= */
+
+        .summary{
+            display:flex;
+            justify-content:space-between;
+            gap:20px;
+            margin-bottom:25px;
+            margin-top:10px;
+        }
+
+        .summary div{
+            flex:1;
+            background: var(--light);
+            padding:18px;
+            border-radius:12px;
+            text-align:center;
+            border:1px solid rgba(0,0,0,0.05);
+            font-size:15px;
+            color: var(--dark);
+            transition: all 0.3s ease;
+        }
+
+        .summary div:hover{
+            transform: translateY(-5px);
+            box-shadow:0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .summary b{
+            display:block;
+            margin-top:6px;
+            font-size:18px;
+            color: var(--deep);
+        }
+
+        /* ================= TABLE ================= */
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+            border-radius:12px;
+            overflow:hidden;
+        }
+
+        th{
+            background: var(--deep);
+            color: var(--white);
+            padding:14px;
+            font-weight:500;
+            font-size:14px;
+        }
+
+        td{
+            padding:14px;
+            text-align:center;
+            border-bottom:1px solid #f1f1f1;
+            font-size:14px;
+            transition: background 0.3s ease;
+        }
+
+        tr{
+            transition: all 0.3s ease;
+        }
+
+        tr:hover{
+            background: #f9fbfc;
+            transform: scale(1.01);
+        }
+
+        .present{
+            color: #16a34a;
+            font-weight:600;
+        }
+
+        .absent{
+            color: #dc2626;
+            font-weight:600;
+        }
+
+        td a{
+            color: var(--accent);
+            text-decoration:none;
+            font-weight:500;
+            transition:0.3s;
+        }
+
+        td a:hover{
+            text-decoration:underline;
+            color: var(--deep);
+        }
+
+        .empty{
+            padding:20px;
+            color:#666;
+        }
+
+        /* Responsive */
+        @media(max-width:768px){
+            .summary{
+                flex-direction:column;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <h2>{{ student.name }} – Attendance</h2>
+        <a href="{% url 'studenthome' %}" class="back-btn">← Back</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+
+            <div class="summary">
+                <div>
+                    Total Classes
+                    <b>{{ total }}</b>
+                </div>
+                <div>
+                    Present
+                    <b>{{ present }}</b>
+                </div>
+                <div>
+                    Attendance %
+                    <b>{{ percentage }}%</b>
+                </div>
+            </div>
+
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Image</th>
+                </tr>
+
+                {% for a in attendance %}
+                <tr>
+                    <td>{{ a.date }}</td>
+                    <td class="{% if a.status == 'Present' %}present{% else %}absent{% endif %}">
+                        {{ a.status }}
+                    </td>
+                    <td>
+                        {% if a.captured_image %}
+                        <a href="{{ a.captured_image.url }}" target="_blank">View</a>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty">No attendance records found.</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+    </div>
+
+</body>
+</html>

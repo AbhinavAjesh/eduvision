@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Result</title>
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+    font-family: "Poppins", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--light); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 2.5rem 3rem;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+.score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 1.2rem auto 1.5rem;
+    font-size: 2rem; font-weight: 700; color: #fff;
+}
+.score-circle .label { font-size: 0.75rem; font-weight: 400; margin-top: 2px; }
+.high { background: #22c55e; }
+.mid  { background: #f59e0b; }
+.low  { background: #ef4444; }
+h1 { color: var(--dark); font-size: 1.4rem; margin-bottom: 0.3rem; }
+.subtitle { color: #666; font-size: 0.9rem; margin-bottom: 0.5rem; }
+.detail { font-size: 1rem; color: var(--dark); margin: 0.3rem 0; }
+.btn {
+    display: inline-block; margin-top: 1.8rem;
+    background: var(--deep); color: #fff;
+    padding: 0.7rem 2rem; border-radius: 10px;
+    text-decoration: none; font-weight: 600; font-size: 0.95rem;
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>{{ quiz.title }}</h1>
+    <p class="subtitle">{{ quiz.course }} — Semester {{ quiz.semester }}</p>
+
+    <div class="score-circle {% if percent >= 70 %}high{% elif percent >= 40 %}mid{% else %}low{% endif %}">
+        {{ percent }}%
+        <span class="label">Score</span>
+    </div>
+
+    <p class="detail"><strong>{{ attempt.score }}</strong> correct out of <strong>{{ attempt.total_questions }}</strong></p>
+    <p class="detail" style="color:#888;font-size:0.85rem;margin-top:0.5rem;">
+        Attempted on {{ attempt.attempted_at|date:"d M Y, H:i" }}
+    </p>
+
+    {% if percent >= 70 %}
+        <p style="color:#15803d;font-weight:600;margin-top:1rem;">Great job!</p>
+    {% elif percent >= 40 %}
+        <p style="color:#b45309;font-weight:600;margin-top:1rem;">Good effort, keep practicing!</p>
+    {% else %}
+        <p style="color:#b91c1c;font-weight:600;margin-top:1rem;">Keep studying and try again next time!</p>
+    {% endif %}
+
+    <a href="{% url 'studenthome' %}" class="btn">Back to Dashboard</a>
+</div>
+</body>
+</html>

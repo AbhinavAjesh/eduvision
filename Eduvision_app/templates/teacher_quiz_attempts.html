@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Attempts — {{ quiz.title }}</title>
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+    font-family: "Poppins", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--light); min-height: 100vh; padding: 2rem 1rem; color: var(--dark); }
+.container { max-width: 860px; margin: 0 auto; }
+.header { background: var(--deep); color: #fff; border-radius: 14px; padding: 1.4rem 1.8rem; margin-bottom: 1.8rem; display: flex; justify-content: space-between; align-items: center; }
+.header h1 { font-size: 1.2rem; }
+.header p { font-size: 0.82rem; opacity: 0.8; margin-top: 0.3rem; }
+.back-btn { background: rgba(255,255,255,0.15); color: #fff; padding: 0.4rem 1rem; border-radius: 8px; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card { background: var(--white); border-radius: 12px; padding: 1.2rem; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+.stat-card .value { font-size: 1.8rem; font-weight: 700; color: var(--deep); }
+.stat-card .label { font-size: 0.8rem; color: #666; margin-top: 0.2rem; }
+table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+thead { background: var(--deep); color: #fff; }
+th, td { padding: 0.75rem 1.1rem; text-align: left; font-size: 0.9rem; }
+tbody tr:nth-child(even) { background: #f8fafc; }
+tbody tr:hover { background: #eef2ff; }
+.badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+.high { background: #d1fae5; color: #15803d; }
+.mid  { background: #fef9c3; color: #92400e; }
+.low  { background: #fee2e2; color: #b91c1c; }
+.empty { text-align: center; padding: 3rem; color: #888; background: var(--white); border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>{{ quiz.title }}</h1>
+            <p>{{ quiz.course }} — Semester {{ quiz.semester }} &nbsp;|&nbsp; {{ quiz.questions.count }} Questions</p>
+        </div>
+        <a href="{% url 'teacher_my_quizzes' %}" class="back-btn">← My Quizzes</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="value">{{ attempts.count }}</div>
+            <div class="label">Students Attempted</div>
+        </div>
+        <div class="stat-card">
+            <div class="value">
+                {% if attempts %}
+                    {% with total=0 %}
+                    {{ attempts|length }}
+                    {% endwith %}
+                {% else %}—{% endif %}
+            </div>
+            <div class="label">Total Submissions</div>
+        </div>
+        <div class="stat-card">
+            <div class="value">{{ quiz.questions.count }}</div>
+            <div class="label">Total Questions</div>
+        </div>
+    </div>
+
+    {% if attempts %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Attempted On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in attempts %}
+            {% with pct=a.score|stringformat:"s" %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ a.student.name }}</td>
+                <td>{{ a.score }} / {{ a.total_questions }}</td>
+                <td>
+                    {% widthratio a.score a.total_questions 100 as pct %}
+                    <span class="badge {% if pct >= 70 %}high{% elif pct >= 40 %}mid{% else %}low{% endif %}">
+                        {{ pct }}%
+                    </span>
+                </td>
+                <td>{{ a.attempted_at|date:"d M Y, H:i" }}</td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No students have attempted this quiz yet.</div>
+    {% endif %}
+</div>
+</body>
+</html>

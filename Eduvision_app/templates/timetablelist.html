@@ -1,0 +1,249 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timetable List - EduVision</title>
+
+<style>
+
+/* PREVENT OVERFLOW */
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family:"Poppins",sans-serif;
+    background:#EEEEEE;
+    margin:0;
+}
+
+/* TOPBAR */
+
+.topbar{
+    width:100%;
+    height:70px;
+    background:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 40px;
+    border-bottom:2px solid #d6e3ea;
+}
+
+.logo img{
+    height:40px;
+}
+
+.back-btn{
+    background:#e6ebef;
+    color:#134B70;
+    padding:8px 16px;
+    border-radius:10px;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:600;
+}
+
+.back-btn:hover{
+    background:#d6dde3;
+}
+
+/* PAGE */
+
+.container{
+    width:95%;
+    max-width:1200px;
+    margin:40px auto;
+    padding:0 10px;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:40px;
+    color:#201E43;
+}
+
+/* CARD GRID */
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+/* CARD */
+
+.card{
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card p{
+    margin:8px 0;
+    font-size:14px;
+}
+
+.card span{
+    font-weight:600;
+    color:#134B70;
+}
+
+/* BUTTONS */
+
+.btn-group{
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    flex:1;
+    padding:10px;
+    text-align:center;
+    color:white;
+    text-decoration:none;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+}
+
+.edit{
+    background:#22c55e;
+}
+
+.edit:hover{
+    background:#1ca94b;
+}
+
+.delete{
+    background:#ef4444;
+}
+
+.delete:hover{
+    background:#c72f2f;
+}
+
+/* EMPTY STATE */
+
+.no-data{
+    grid-column:1/-1;
+    text-align:center;
+    font-weight:600;
+    color:#777;
+    font-size:1.1rem;
+    padding:40px;
+}
+
+/* TABLET */
+
+@media (max-width:768px){
+
+.topbar{
+    padding:0 20px;
+}
+
+.container{
+    margin:25px auto;
+}
+
+h2{
+    font-size:20px;
+}
+
+.card{
+    padding:18px;
+}
+
+}
+
+/* MOBILE */
+
+@media (max-width:480px){
+
+.cards{
+    grid-template-columns:1fr;
+}
+
+.btn{
+    font-size:13px;
+    padding:8px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+
+<div class="topbar">
+
+<div class="logo">
+<img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision">
+</div>
+
+<a href="{% url 'adminhome' %}" class="back-btn">
+← Back
+</a>
+
+</div>
+
+
+<div class="container">
+
+<h2>Timetable List</h2>
+
+<div class="cards">
+
+{% for t in timetables %}
+
+<div class="card">
+
+<p><span>Teacher:</span> {{ t.faculty.name }}</p>
+<p><span>Subject:</span> {{ t.subject }}</p>
+<p><span>Department:</span> {{ t.faculty.Department }}</p>
+<p><span>Semester:</span> {{ t.semester }}</p>
+<p><span>Start Date:</span> {{ t.start_date }}</p>
+<p><span>End Date:</span> {{ t.end_date }}</p>
+
+<div class="btn-group">
+
+<a href="{% url 'edit_timetable' t.id %}" class="btn edit">
+Edit
+</a>
+
+<a href="{% url 'delete_timetable' t.id %}"
+class="btn delete"
+onclick="return confirm('Delete this timetable?');">
+Delete
+</a>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<p class="no-data">
+No timetable records found
+</p>
+
+{% endfor %}
+
+</div>
+</div>
+
+</body>
+</html>

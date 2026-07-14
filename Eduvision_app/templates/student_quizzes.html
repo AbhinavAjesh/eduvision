@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Quizzes - EDUVISION</title>
+
+<style>
+:root {
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #EEEEEE;
+    --white: #ffffff;
+    --main-bg: var(--light);
+    --card-bg: var(--white);
+    --panel-bg: var(--white);
+    --border-color: rgba(0,0,0,0.08);
+    --text-color: var(--dark);
+    --muted: #6b7280;
+    --accent-hover: #3e7683;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 14px;
+    --padding: 1.25rem;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    display: flex; min-height: 100vh;
+    background: var(--main-bg); color: var(--text-color);
+    animation: fadePage 0.5s ease;
+}
+@keyframes fadePage {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Sidebar ── */
+.sidebar {
+    width: 260px; background: #ffffff;
+    display: flex; flex-direction: column;
+    padding: 1rem;
+    border-right: 1px solid rgba(0,0,0,0.06);
+}
+.sidebar-logo { display: flex; justify-content: center; margin-bottom: 30px; }
+.sidebar-logo img { width: 170px; height: auto; }
+.sidebar nav { display: flex; flex-direction: column; gap: 12px; }
+.sidebar nav a,
+.sidebar nav .dropdown-toggle {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; width: 100%; border-radius: 10px;
+    text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    color: #201E43; cursor: pointer; transition: 0.2s ease;
+}
+.sidebar nav a:hover,
+.sidebar nav a.active,
+.sidebar nav .dropdown-toggle:hover {
+    background: rgba(80, 140, 155, 0.12); color: var(--accent);
+}
+@media (max-width: 768px) {
+    .sidebar { width: 70px; padding: 0.5rem; }
+    .sidebar-logo img { width: 45px; margin: -10px 0 10px 0; }
+    .sidebar span { display: none; }
+}
+
+/* ── Dropdown ── */
+.dropdown { display: block; width: 100%; }
+.dropdown-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.sidebar nav .dropdown-toggle:hover { background: rgba(80,140,155,0.08); color: var(--accent); transform: translateX(4px); }
+.arrow { margin-left: auto; }
+.dropdown.active .arrow { transform: rotate(180deg); }
+.dropdown-menu {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.3s ease; padding-left: 20px;
+}
+.dropdown-menu a { font-size: 0.85rem; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; }
+.dropdown-menu a:hover { background: #f1f5f9; color: var(--accent); }
+.dropdown.active .dropdown-menu { max-height: 300px; }
+.sidebar nav a, .sidebar nav .dropdown-toggle {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; width: 100%; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 500; text-decoration: none;
+    color: #201E43; transition: all 0.25s ease; cursor: pointer;
+}
+
+/* ── Main ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+.topbar {
+    background: var(--panel-bg); border-bottom: 1px solid var(--border-color);
+    padding: var(--padding); display: flex; justify-content: flex-end; align-items: center;
+}
+.topbar .user { display: flex; align-items: center; gap: 1.2rem; }
+.topbar .user a { color: var(--deep); text-decoration: none; font-weight: 600; position: relative; }
+.topbar .user a::after { content: ""; position: absolute; left: 0; bottom: -3px; width: 0%; height: 2px; background: var(--accent); transition: width 0.25s ease; }
+.topbar .user a:hover::after { width: 100%; }
+
+/* ── Content ── */
+.content { padding: var(--padding); }
+.page-title { font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 1.4rem; }
+.page-title span { font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-left: 0.5rem; }
+
+/* ── Cards ── */
+.card {
+    background: var(--card-bg); border-radius: var(--radius);
+    padding: 1.4rem; border: 1px solid var(--border-color);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.08); transition: 0.2s ease; }
+.card h3 { font-size: 0.95rem; color: var(--muted); margin-bottom: 0.6rem; }
+
+/* ── Quiz grid ── */
+.quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+}
+.quiz-card {
+    background: var(--card-bg); border-radius: var(--radius);
+    padding: 1.4rem; border: 1px solid var(--border-color);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--deep);
+    display: flex; flex-direction: column; gap: 0.5rem;
+    transition: 0.2s ease;
+}
+.quiz-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.08); }
+.quiz-card.done { border-left-color: #16a34a; }
+.quiz-title { font-size: 1rem; font-weight: 700; color: var(--dark); }
+.quiz-meta { font-size: 0.82rem; color: var(--muted); }
+.badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+.badge-pending { background: #fef9c3; color: #92400e; }
+.badge-done    { background: #dcfce7; color: #15803d; }
+.btn {
+    display: inline-block; margin-top: 0.8rem; padding: 0.5rem 1.2rem;
+    border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    text-decoration: none; text-align: center; transition: 0.2s ease;
+}
+.btn-take   { background: var(--deep); color: #fff; }
+.btn-take:hover { background: var(--dark); }
+.btn-result { background: #f0fdf4; color: #15803d; border: 1px solid #22c55e; }
+.btn-result:hover { background: #dcfce7; }
+.empty-state {
+    text-align: center; padding: 4rem 2rem;
+    color: var(--muted); background: var(--card-bg);
+    border-radius: var(--radius); border: 1px solid var(--border-color);
+}
+.empty-state p { font-size: 0.95rem; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+    </div>
+    <nav>
+        <a href="{% url 'studenthome' %}">🏠 <span>Home</span></a>
+        <a href="{% url 'st_view_timetable' %}">📅 <span>Timetable</span></a>
+        <a href="{% url 'student_attendance' %}">🧾 <span>Attendance</span></a>
+        <a href="{% url 'view_material_student' %}">📚 <span>Materials</span></a>
+
+        <div class="dropdown">
+            <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+                📊 <span>Assessments</span>
+                <span class="arrow">▾</span>
+            </div>
+            <div class="dropdown-menu">
+                <a href="{% url 'std_assessments' %}">📝 Assessments</a>
+                <a href="{% url 'student_my_marks' %}">📊 My Marks</a>
+                <a href="{% url 'student_my_assessments' %}">📈 My Results</a>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+                📤 <span>Leave</span>
+                <span class="arrow">▾</span>
+            </div>
+            <div class="dropdown-menu">
+                <a href="{% url 'st_leavelist' %}">My Leave Requests</a>
+                <a href="{% url 'leave_apply' %}">Apply for Leave</a>
+            </div>
+        </div>
+
+        <a class="active" href="{% url 'student_quizzes' %}">📝 <span>My Quizzes</span></a>
+        <a href="/complaint_form/">👨‍🏫 <span>Faculty Eval</span></a>
+    </nav>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div class="user">
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-title">
+            My Quizzes
+            <span>{{ student.course }} &nbsp;·&nbsp; Semester {{ student.semester }}</span>
+        </div>
+
+        {% if quiz_list %}
+        <div class="quiz-grid">
+            {% for item in quiz_list %}
+            <div class="quiz-card {% if item.attempted %}done{% endif %}">
+                <div class="quiz-title">{{ item.quiz.title }}</div>
+                <div class="quiz-meta">
+                    {{ item.quiz.questions.count }} questions &nbsp;·&nbsp; {{ item.quiz.created_at|date:"d M Y" }}
+                </div>
+                <div style="margin-top:0.2rem;">
+                    {% if item.attempted %}
+                        <span class="badge badge-done">Completed</span>
+                    {% else %}
+                        <span class="badge badge-pending">Pending</span>
+                    {% endif %}
+                </div>
+                {% if item.attempted %}
+                    <a href="{% url 'quiz_result' item.quiz.id %}" class="btn btn-result">View Result</a>
+                {% else %}
+                    <a href="{% url 'take_quiz' item.quiz.id %}" class="btn btn-take">Take Quiz</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No quizzes available for your course and semester yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</main>
+
+<script>
+function toggleDropdown(element) {
+    const dropdowns = document.querySelectorAll(".dropdown");
+    dropdowns.forEach(d => {
+        if (d !== element.parentElement) d.classList.remove("active");
+    });
+    element.parentElement.classList.toggle("active");
+}
+</script>
+</body>
+</html>

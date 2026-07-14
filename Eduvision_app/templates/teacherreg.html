@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teacher Registration</title>
+
+<style>
+:root{
+    --dark: #201E43;
+    --deep: #134B70;
+    --accent: #508C9B;
+    --light: #f4f7fb;
+    --white: #ffffff;
+    --border: #e2e8f0;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+/* ================= TOPBAR ================= */
+
+.topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 50px;
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+}
+
+.topbar::after{
+    content:"";
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:2px;
+    background:var(--accent);
+    opacity:0.6;
+}
+
+.logo img{
+    height:36px;
+}
+
+/* Back Button */
+.back-btn{
+    text-decoration:none;
+    padding:8px 18px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:500;
+    background:rgba(19,75,112,0.08);
+    color:var(--deep);
+    transition:0.25s ease;
+}
+
+.back-btn:hover{
+    background:var(--deep);
+    color:white;
+}
+
+/* ================= BODY ================= */
+
+body{
+    min-height:100vh;
+    padding-top:90px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#f9fbfd 30%, #eef5f9 100%);
+}
+
+/* ================= CARD ================= */
+
+.card{
+    width:100%;
+    max-width:750px;
+    background: var(--white);
+    padding:40px 45px;
+    border-radius:18px;
+    border:1px solid var(--border);
+    box-shadow:0 15px 40px rgba(15,23,42,0.06);
+    animation: fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.card h1{
+    text-align:center;
+    margin-bottom:28px;
+    color:var(--dark);
+    font-size:24px;
+    font-weight:600;
+    letter-spacing:0.4px;
+}
+
+/* ================= FORM ================= */
+
+form{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px 30px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.full{
+    grid-column:1 / -1;
+}
+
+label{
+    font-size:13px;
+    color:var(--deep);
+    font-weight:500;
+    margin-bottom:6px;
+}
+
+input, select{
+    padding:12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    font-size:14px;
+    background:#fafbfc;
+    transition:border 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* Minimal smooth focus animation */
+input:focus, select:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(80,140,155,0.12);
+    background:white;
+}
+
+/* Button */
+.btn{
+    grid-column:1 / -1;
+    margin-top:10px;
+    padding:13px;
+    background:var(--deep);
+    color:var(--white);
+    font-size:15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    transition:transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn:hover{
+    background:var(--dark);
+    transform:translateY(-2px);
+    box-shadow:0 10px 20px rgba(0,0,0,0.08);
+}
+
+.btn:active{
+    transform:translateY(0);
+}
+
+/* Responsive */
+@media (max-width:768px){
+    form{
+        grid-template-columns:1fr;
+    }
+
+    .card{
+        padding:30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <div class="logo">
+        <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+    </div>
+
+    <a href="{% url 'index' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="card">
+  <h1>Teacher Registration</h1>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="name">Teacher Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter full name" required />
+    </div>
+
+    <div class="form-group">
+      <label for="teacher_id">Teacher ID</label>
+      <input type="number" id="teacher_id" name="teacher_id" placeholder="Enter your ID" required />
+    </div>
+
+    <div class="form-group">
+      <label for="email_id">Email ID</label>
+      <input type="email" id="email_id" name="email_id" placeholder="teacher@example.com" required />
+    </div>
+
+    <div class="form-group">
+      <label for="phone_number">Phone Number</label>
+      <input type="tel" id="phone_number" name="phone_number"
+             placeholder="e.g. +91 9876543210"
+             pattern="[0-9+\-\s]{8,15}" required />
+    </div>
+
+    <div class="form-group">
+      <label for="qualification">Qualification</label>
+      <input type="text" id="qualification" name="qualification"
+             placeholder="e.g. PhD in Maths" required />
+    </div>
+
+    <div class="form-group">
+      <label for="department">Department</label>
+      <select id="department" name="department" required>
+        <option value="">-- Select department --</option>
+        <option value="computerscience">Computer Science</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Psychology">Psychology</option>
+        <option value="maths">Maths</option>
+        <option value="commerce">Commerce</option>
+        <option value="BBA">BBA</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="image">Image</label>
+      <input type="file" id="image" name="image" required />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password"
+             placeholder="Enter password" required />
+    </div>
+
+    <div class="form-group full">
+      <label for="confirm_password">Confirm Password</label>
+      <input type="password" id="confirm_password"
+             name="confirm_password"
+             placeholder="Re-enter password" required />
+    </div>
+
+    <button type="submit" class="btn">Register</button>
+  </form>
+</div>
+
+</body>
+</html>

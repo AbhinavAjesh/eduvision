@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Assessment Result</title>
+
+    <style>
+        :root{
+            --dark: #201E43;
+            --deep: #134B70;
+            --accent: #508C9B;
+            --light: #EEEEEE;
+            --white: #ffffff;
+            --danger:#d9534f;
+        }
+
+        *{
+            box-sizing:border-box;
+            margin:0;
+            padding:0;
+            font-family:"Poppins", Arial, sans-serif;
+        }
+
+        body{
+            background: var(--light);
+            min-height:100vh;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar{
+            background: var(--white);
+            padding:18px 40px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border-bottom:1px solid rgba(0,0,0,0.06);
+            box-shadow:0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .topbar h2{
+            color: var(--deep);
+            font-size:20px;
+            font-weight:600;
+        }
+
+        .back-btn{
+            background: var(--deep);
+            color: var(--white);
+            padding:8px 16px;
+            border-radius:8px;
+            text-decoration:none;
+            font-size:14px;
+            font-weight:500;
+            transition:0.25s ease;
+        }
+
+        .back-btn:hover{
+            background: var(--dark);
+        }
+
+        /* ===== PAGE WRAPPER ===== */
+        .wrapper{
+            display:flex;
+            justify-content:center;
+            padding:50px 20px;
+        }
+
+        /* ===== CARD ===== */
+        .card{
+            width:480px;
+            background:var(--white);
+            padding:30px;
+            border-radius:14px;
+            box-shadow:0 12px 30px rgba(32,30,67,.12);
+        }
+
+        .card h3{
+            text-align:center;
+            color:var(--dark);
+            margin-bottom:20px;
+            font-weight:600;
+        }
+
+        label{
+            display:block;
+            margin-top:12px;
+            font-weight:600;
+            font-size:14px;
+            color:var(--deep);
+        }
+
+        input, textarea{
+            width:100%;
+            padding:10px;
+            border-radius:8px;
+            border:1px solid #d9dee5;
+            margin-top:6px;
+            background:#fafbfc;
+            font-size:14px;
+            transition:0.2s ease;
+        }
+
+        input:focus, textarea:focus{
+            outline:none;
+            border-color:var(--accent);
+            box-shadow:0 0 0 2px rgba(80,140,155,.15);
+            background:var(--white);
+        }
+
+        input[disabled]{
+            background:#f0f0f0;
+            color:#555;
+        }
+
+        textarea{
+            resize:vertical;
+        }
+
+        /* ===== BUTTONS ===== */
+        .buttons{
+            display:flex;
+            gap:12px;
+            margin-top:20px;
+        }
+
+        .save{
+            flex:1;
+            padding:10px;
+            border-radius:8px;
+            border:none;
+            background:var(--accent);
+            color:var(--white);
+            font-weight:500;
+            cursor:pointer;
+            transition:0.25s ease;
+        }
+
+        .save:hover{
+            background:var(--deep);
+        }
+
+        .cancel{
+            flex:1;
+            text-align:center;
+            padding:10px;
+            border-radius:8px;
+            text-decoration:none;
+            background:#e0e0e0;
+            color:#333;
+            font-weight:500;
+            transition:0.25s ease;
+        }
+
+        .cancel:hover{
+            background:#d5d5d5;
+        }
+
+        @media(max-width:600px){
+            .card{
+                width:100%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- ===== TOPBAR ===== -->
+<div class="topbar">
+    <h2>Edit Assessment Result</h2>
+    <a href="{% url 'assessment_result_list' %}" class="back-btn">← Back</a>
+</div>
+
+<div class="wrapper">
+    <div class="card">
+        <h3>Update Result</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Student</label>
+            <input type="text" value="{{ result.student.name }} ({{ result.student.student_id }})" disabled>
+
+            <label>Assessment</label>
+            <input type="text" value="{{ result.assessment.title }}" disabled>
+
+            <label>Marks Obtained</label>
+            <input type="number" name="marks_obtained" step="0.5" min="0"
+                   value="{{ result.marks_obtained }}" required>
+
+            <label>Out Of</label>
+            <input type="number" name="out_of" step="0.5" min="1"
+                   value="{{ result.out_of_marks }}" required>
+
+            <label>Feedback</label>
+            <textarea name="feedback" rows="4">{{ result.feedback }}</textarea>
+
+            <div class="buttons">
+                <button class="save" type="submit">Save Changes</button>
+                <a class="cancel" href="{% url 'assessment_result_list' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

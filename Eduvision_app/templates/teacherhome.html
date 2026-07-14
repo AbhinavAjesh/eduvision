@@ -1,0 +1,667 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teacher Dashboard | EduVision</title>
+
+    <style>
+        :root {
+        --sidebar-gradient: linear-gradient(180deg, #ffffff, #EEEEEE);
+
+        --card-bg: #ffffff;
+        --main-bg: #f1f5f9;
+        --text-color: #0f172a;
+        --muted: #64748b;
+        --accent: #508C9B;
+        --success: #22c55e;
+        --danger: #ef4444;
+
+        --radius: 12px;
+        --padding: 1.25rem;
+
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: var(--main-bg);
+            color: var(--text-color);
+        }
+
+/* ===== SIDEBAR ===== */
+/* Sidebar */
+.sidebar {
+    width: 260px;                 /* slightly tighter */
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 0.8rem 2rem 0.8rem;  /* smaller side padding */
+    border-right: 1px solid rgba(0,0,0,0.06);
+
+}
+
+/* Logo */
+.sidebar-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;   /* increase spacing here */
+}
+
+/* Logo Image */
+.sidebar-logo img {
+    width: 170px;   /* adjust if needed */
+    height: auto;
+    display: block;
+}
+
+/* ===== NAVIGATION ===== */
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;   /* important */
+    gap: 1rem;
+
+}
+
+.sidebar nav a,
+.sidebar nav .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    width: 100%;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #201E43;
+    transition: all 0.25s ease;
+}
+/* Hover + Active */
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: rgba(80, 140, 155, 0.12);
+    color: var(--accent);
+    transform: translateX(3px);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+        padding: 0.5rem 0.5rem;
+    }
+
+    .sidebar-logo img {
+        width: 45px;
+        margin: -10px 0 10px 0;
+    }
+
+    .sidebar span {
+        display: none;
+    }
+}
+
+        /* Main Content */
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem var(--padding);
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .welcome-msg { font-weight: 600; font-size: 1.1rem; }
+
+        .user-nav { display: flex; align-items: center; gap: 1.25rem; }
+        .user-nav a { text-decoration: none; color: var(--muted); font-size: 0.85rem; font-weight: 500; }
+        .user-nav a:hover { color: var(--accent); }
+
+        .user-nav img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #e2e8f0;
+        }
+
+        /* Dashboard Content */
+        .dashboard-container {
+            padding: var(--padding);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+}
+        .card h3 {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timetable-card { grid-column: span 3; }
+        .table-responsive { overflow-x: auto; }
+
+        .timetable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .timetable th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: var(--muted);
+            font-weight: 600;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .timetable td {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .lessonplan-notes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .lessonplan-note {
+            background: #f8fafc;
+            border-left: 4px solid var(--accent);
+            padding: 1rem;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .lessonplan-note:hover {
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+        }
+
+        
+
+        .note-date {
+            color: #0066cc;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-subject {
+            color: #000000;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-content {
+            color: #000000;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .note-course {
+            color: #999999;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        .free-hour {
+            text-align: center;
+            padding: 3rem !important;
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        /* Action Buttons */
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        
+        .btn {
+            padding: 0.5rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-view { background: #f1f5f9; color: var(--text-color); border: 1px solid #e2e8f0; }
+        .btn-view:hover { background: #e2e8f0; }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { opacity: 0.9; }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { opacity: 0.9; }
+
+        .btn-outline-purple { border: 1px solid #8b5cf6; color: #8b5cf6; background: transparent; }
+        .btn-outline-purple:hover { background: #8b5cf6; color: white; }
+
+        /* Student Grid Overview */
+        .students-overview { grid-column: span 3; }
+        
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .student-mini-card {
+            border: 1px solid #f1f5f9;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .student-mini-card .name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+        .student-mini-card .id { color: var(--muted); font-size: 0.75rem; margin-bottom: 10px; }
+
+        /* Progress Circle */
+        .progress-circle {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            margin: 0 auto;
+        }
+
+        .progress-circle svg { transform: rotate(-90deg); }
+        .progress-circle .bg { fill: none; stroke: #e2e8f0; stroke-width: 4; }
+        .progress-circle .fg { fill: none; stroke: var(--success); stroke-width: 4; stroke-linecap: round; }
+        .progress-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem; font-weight: 700;
+        }
+
+        /* Modal */
+        #studentModal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 1000; align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        #studentModal.show { display: flex; }
+        .modal-content {
+            background: white; width: 90%; max-width: 700px;
+            border-radius: var(--radius); overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        .modal-header { padding: 1.25rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; }
+        .modal-body { padding: 1.25rem; max-height: 70vh; overflow-y: auto; }
+
+        .att-high { color: var(--success); font-weight: 700; }
+        .att-low { color: var(--danger); font-weight: 700; }
+
+        @media (max-width: 1024px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            .timetable-card, .students-overview { grid-column: span 1; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar-logo img { width: 45px; }
+          .sidebar span { display: none; }
+        }
+
+        /* Dropdown */
+.dropdown {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar nav .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    width: 100%;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #201E43;
+    transition: 0.25s ease;
+}
+
+/* arrow moves to right */
+.dropdown-toggle .arrow {
+    margin-left: auto;
+}
+
+.dropdown-toggle:hover {
+    background: rgba(80,140,155,0.12);
+    color: var(--accent);
+}
+
+.dropdown-menu {
+    display: flex;
+    flex-direction: column;
+    margin-left: 20px;
+    margin-top: 6px;
+    gap: 6px;
+
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+.dropdown-menu a {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.dropdown-menu a:hover {
+    background: #f1f5f9;
+    color: var(--deep);
+}
+
+.dropdown.active .dropdown-menu {
+    max-height: 200px;
+
+}
+
+.arrow {
+    font-size: 12px;
+    transition: transform 0.3s ease;
+}
+
+.dropdown.active .arrow {
+    transform: rotate(180deg);
+    transition: 0.3s;
+}
+
+body {
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+    <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+</div>
+    <nav>
+        <a href="#" class="active">🏠 <span>Home</span></a>
+        {% if teacher %}
+            <a href="{% url 'teachertimetable' teacher.id %}">📊 <span>Timetables</span></a>
+        {% else %}
+            <a href="#">📊 <span>Timetables</span></a>
+        {% endif %}
+        {% comment %} <a href="/list_attendance/">📅 <span>Attendance</span></a> {% endcomment %}
+        <div class="dropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+        📚 <span>Materials</span>
+        <span class="arrow">▾</span>
+    </div>
+
+    <div class="dropdown-menu">
+        <a href="/upload_files/">Upload Material</a>
+        <a href="/my-materials/">My Materials</a>
+    </div>
+</div>
+        <div class="dropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+        📝 <span>Assessments</span>
+        <span class="arrow">▾</span>
+    </div>
+
+    <div class="dropdown-menu">
+        <a href="{% url 'add_assessment' %}">Add Assessment</a>
+        <a href="{% url 'assessment_result_list' %}">Assessment Results</a>
+        <a href="/assessment_list/">All Assessments</a>
+    </div>
+</div>
+      <div class="dropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+        🗂 <span>Leaves</span>
+        <span class="arrow">▾</span>
+    </div>
+
+    <div class="dropdown-menu">
+        <a href="/teacher-leave-list/">Student Leaves</a>
+        <a href="/view_teacher_leaves/">Your Leaves</a>
+        <a href="/teacher_apply_leave/">Apply Leave</a>
+    </div>
+</div>
+        <div class="dropdown">
+    <div class="dropdown-toggle" onclick="toggleDropdown(this)">
+        📄 <span>Quizzes</span>
+        <span class="arrow">▾</span>
+    </div>
+    <div class="dropdown-menu">
+        <a href="{% url 'pdf_quiz' %}">Generate Quiz</a>
+        <a href="{% url 'teacher_my_quizzes' %}">My Quizzes</a>
+    </div>
+</div>
+        <a href="{% url 'add_lessonplan' %}">📌 <span>Lesson Plan</span></a>
+
+        <a href="{% url 'add_student_marks' %}">🎓 <span>Student Marks</span></a>
+    </nav>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div class="welcome-msg">Good morning, Teacher 👋</div>
+        <div class="user-nav">
+            <a href="{% url 'teacher_profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        
+        <div class="card timetable-card">
+            <h3>📅 Today’s Schedule</h3>
+            <div class="table-responsive">
+                <table class="timetable">
+                    <thead>
+                        <tr>
+                            <th>Hour</th>
+                            <th>Subject</th>
+                            <th>Course & Semester</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in timetable %}
+                        <tr>
+                            <td><strong>{{ t.hour }}</strong></td>
+                            <td>{{ t.timetable.subject }}</td>
+                            <td><span style="color: var(--muted)">{{ t.timetable.course }} • Sem {{ t.timetable.semester }}</span></td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{% url 'view_class_details' t.timetable.course t.timetable.semester %}" class="btn btn-view">
+    🔍 View Class Details
+</a>
+                                    <button class="btn btn-primary" onclick="takeAttendance('{{ t.timetable.course }}', '{{ t.timetable.semester }}', {{ t.id }})">
+                                        Take Attendance
+                                    </button>
+                                    <button class="btn btn-success" onclick="analyzeAttention('{{ t.timetable.course }}', '{{ t.timetable.semester }}')">
+                                        👁️ Analyze Attention
+                                    </button>
+                                    <a href="{% url 'mark_attendance_manual' t.id %}" class="btn btn-outline-purple">
+                                        Manual Mark
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="free-hour">No classes scheduled for today. Enjoy your free time!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+                <!-- Upcoming / Recent Lesson Plans -->
+        <div class="card lessonplan-card">
+            {% if lessonplans %}
+                <div class="lessonplan-notes-container">
+                    {% for lp in lessonplans %}
+                    <div class="lessonplan-note">
+                        <div class="note-date">{{ lp.date|date:"d M Y" }}</div>
+                        <div class="note-subject">{{ lp.subject }}</div>
+                        <div class="note-content">{{ lp.note }}</div>
+                        <div class="note-course">{{ lp.course }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="margin-top: 1.5rem; text-align: right;">
+                    <a href="{% url 'add_lessonplan' %}" class="btn btn-primary">
+                        ✏️ Add / Update Lesson Plan
+                    </a>
+                </div>
+            {% else %}
+                <div class="no-plan" style="text-align: center; padding: 3rem 1rem; color: var(--muted); font-style: italic;">
+                    No lesson plans added yet.<br><br>
+                    <a href="{% url 'add_lessonplan' %}" class="btn btn-outline-purple">
+                        + Add New Lesson Plan
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        
+    </div>
+</main>
+
+<div id="studentModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="color: var(--text-color)">Class Roster</h3>
+            <button class="btn btn-view" onclick="closeModal()">Close</button>
+        </div>
+        <div class="modal-body">
+            <table class="timetable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Student ID</th>
+                        <th style="text-align:center;">Attendance %</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function openStudents(course, semester) {
+    fetch(`/get-students/?course=${encodeURIComponent(course)}&semester=${encodeURIComponent(semester)}`)
+        .then(res => res.json())
+        .then(data => {
+            let rows = '';
+            if (data.students && data.students.length > 0) {
+                data.students.forEach(s => {
+                    const percent = s.attendance_percent ? parseFloat(s.attendance_percent).toFixed(1) + '%' : '—';
+                    const attClass = (parseFloat(s.attendance_percent) >= 75) ? 'att-high' : 'att-low';
+                    rows += `
+                        <tr>
+                            <td>${s.name || '—'}</td>
+                            <td><code style="background:#f1f5f9; padding:2px 5px; border-radius:4px;">${s.student_id || '—'}</code></td>
+                            <td class="${attClass}" style="text-align:center;">${percent}</td>
+                        </tr>`;
+                });
+            } else {
+                rows = '<tr><td colspan="3" style="text-align:center; padding:20px;">No students found</td></tr>';
+            }
+            document.getElementById("studentTable").innerHTML = rows;
+            document.getElementById("studentModal").classList.add("show");
+        });
+}
+
+function closeModal() {
+    document.getElementById("studentModal").classList.remove("show");
+}
+
+function takeAttendance(course, semester, hourId) {
+    if (!confirm(`Launch attendance system for ${course} (Hour ${hourId})?`)) return;
+    const url = new URL('/attendance/', window.location.origin);
+    url.searchParams.append('course', course);
+    url.searchParams.append('semester', semester);
+    url.searchParams.append('hour_id', hourId);
+    window.location.href = url.toString();
+}
+
+/**
+ * Redirects to the AI Attention analysis page
+ * Passing course and semester as GET parameters
+ */
+function analyzeAttention(course, semester) {
+    const url = new URL('/capture/', window.location.origin);
+    url.searchParams.append('course', course);
+    url.searchParams.append('semester', semester);
+    window.location.href = url.toString();
+}
+
+window.onclick = function(event) {
+    if (event.target == document.getElementById("studentModal")) closeModal();
+}
+</script>
+<script>
+function toggleDropdown(element) {
+    const dropdowns = document.querySelectorAll(".dropdown");
+
+    dropdowns.forEach(d => {
+        if (d !== element.parentElement) {
+            d.classList.remove("active");
+        }
+    });
+
+    element.parentElement.classList.toggle("active");
+}
+</script>
+</body>
+</html>

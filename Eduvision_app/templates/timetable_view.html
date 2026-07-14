@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ teacher.name }} - Timetable</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 95%;
+            margin: 40px auto;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #2563eb;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        tr:hover {
+            background-color: #eef2ff;
+        }
+
+        .no-data {
+            text-align: center;
+            font-weight: bold;
+            color: #6b7280;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>{{ teacher.name }} - Timetable</h2>
+
+    <table>
+        <tr>
+            <th>Date</th>
+            <th>Day</th>
+            <th>Time</th>
+            <th>Course</th>
+            <th>Subject</th>
+            <th>Semester</th>
+        </tr>
+
+        {% for t in timetable %}
+        <tr>
+            <td>{{ t.date|default:"—" }}</td>
+            <td>
+                {% if t.date %}
+                    {{ t.date|date:"l" }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                {% if t.hour == 1 %} 9:00 – 10:00
+                {% elif t.hour == 2 %} 10:00 – 11:00
+                {% elif t.hour == 3 %} 11:00 – 12:00
+                {% elif t.hour == 4 %} 12:00 – 1:00
+                {% elif t.hour == 5 %} 2:00 – 3:00
+                {% elif t.hour == 6 %} 3:00 – 4:00
+                {% else %} —
+                {% endif %}
+            </td>
+            <td>{{ t.course|default:"—" }}</td>
+            <td>{{ t.subject|default:"—" }}</td>
+            <td>{{ t.semester|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="no-data">
+                No timetable records found for this teacher.
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

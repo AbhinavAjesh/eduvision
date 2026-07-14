@@ -1,0 +1,194 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Course Material List</title>
+
+    <style>
+        :root {
+            --dark: #201E43;
+            --deep: #134B70;
+            --accent: #508C9B;
+            --light: #F4F6F9;
+            --white: #ffffff;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:"Poppins", sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar{
+            background: #ffffff;
+            padding: 15px 40px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border-bottom: 1px solid #e9edf3;
+        }
+
+        /* Logo styling (small addition only for proper sizing) */
+        .topbar img{
+            height: 40px;
+            width: auto;
+        }
+
+        .topbar a{
+            background: var(--deep);
+            color: var(--white);
+            padding:8px 18px;
+            border-radius:6px;
+            text-decoration:none;
+            font-size:14px;
+            font-weight:500;
+            transition:0.3s ease;
+        }
+
+        .topbar a:hover{
+            background: var(--dark);
+        }
+
+        .container{
+            padding:40px 60px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            box-shadow: 0 12px 30px rgba(32, 30, 67, 0.08);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--deep);
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        td {
+            font-size: 14px;
+            color: #444;
+            border-bottom: 1px solid #eef1f6;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: rgba(80, 140, 155, 0.06);
+            transition: 0.2s ease;
+        }
+
+        .view-link {
+            color: var(--deep);
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .view-link:hover {
+            color: var(--dark);
+            text-decoration: underline;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container{
+                padding:20px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<main class="main">
+
+    <div class="topbar">
+        <!-- Logo placed instead of text -->
+        <img src="{% static 'img/eduvision_logo.png' %}" alt="EduVision Logo">
+        <a href="{% url 'studenthome' %}">← Back</a>
+    </div>
+
+    <div class="container">
+
+        <h2>Course Materials</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Topic</th>
+                    <th>Description</th>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Document</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in material %}
+                <tr>
+                    <td>{{ m.subject }}</td>
+                    <td>{{ m.topic }}</td>
+                    <td>{{ m.description }}</td>
+                    <td>{{ m.course }}</td>
+                    <td>{{ m.semester }}</td>
+                    <td>
+                        {% if m.document %}
+                            <a href="{{ m.document.url }}" target="_blank" class="view-link">View</a>
+                        {% else %}
+                            No File
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="no-data">
+                        No course materials available
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>
